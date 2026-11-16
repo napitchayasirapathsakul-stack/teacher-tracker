@@ -366,5 +366,101 @@ const no=L.filter(p=>p.s!=0),ok=L.filter(p=>p.s==0),it=p=>`<div class="row"><spa
 return h+`<p style="color:var(--mu);margin:4px 0">รับผิดชอบ ${L.length} รายการ · ส่งรายงานแล้ว ${ok.length} · ยังไม่ส่ง ${no.length}</p>${no.map(it).join("")}${ok.map(it).join("")}<div class="bt"><button class="o" onclick="goP('teacher',${i},'${k.replace(/'/g,"")}')">ดูรายละเอียดโครงการ</button></div></div>`}
 show("home");
 </script>
+<script>
+/* ===== หน้า Admin: การ์ดหน้าแรก + หน้า Admin รวมทุกเมนู + ปุ่ม Admin ในหน้าโครงการ ===== */
+(function(){
+  var TT='https://script.google.com/macros/s/AKfycbxcOJT-I3bpSGXQphtBv-lC9AHwo0IAcb2WK-7YddeiChbo00rLNEu_ZmaLlG-dPSNj/exec';
+  var DASH='https://claude.ai/artifact/9JfSK9obrVF4Wqizb7hCzS';
+  var css=document.createElement('style');
+  css.textContent='#admHub{position:fixed;inset:0;z-index:9999;background:rgba(40,30,70,.45);overflow:auto;padding:16px 10px;box-sizing:border-box}'
+   +'#admHub .ab{max-width:720px;margin:0 auto;background:#FFFDFB;border-radius:20px;padding:14px;box-sizing:border-box;font-family:Sarabun,sans-serif;color:#3d3a4a}'
+   +'#admHub .ah{background:linear-gradient(120deg,#FBD3E9,#D7E3FC);border-radius:14px;padding:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}'
+   +'#admHub .ah b{font-size:17px;color:#5b4b8a}#admHub .ah button{background:#fff;border:1px solid #d9cff0;border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer;color:#5b4b8a;font-weight:700}'
+   +'#admHub .sc{font-size:13px;font-weight:700;color:#6d6390;margin:8px 0 6px}'
+   +'#admHub .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}'
+   +'#admHub .t{display:block;border:0;border-radius:12px;padding:10px;font:inherit;font-weight:700;text-align:left;line-height:1.3;cursor:pointer;text-decoration:none;min-width:0;overflow-wrap:anywhere}'
+   +'#admHub .t small{display:block;font-weight:400;font-size:12px;opacity:.8}'
+   +'#admHub .lg{display:flex;gap:8px;flex-wrap:wrap}#admHub .lg input{flex:1;min-width:0;padding:10px;border:1px solid #d9cff0;border-radius:10px;font:inherit}'
+   +'#admHub .lg button{padding:10px 14px;border:0;border-radius:10px;background:#7258C4;color:#fff;font:inherit;font-weight:700}'
+   +'#admHub .er{color:#b3261e;margin-top:6px;min-height:1em}#admHub .nt{font-size:12px;color:#6d6390;margin-top:10px}';
+  document.head.appendChild(css);
+
+  function tt(to){ return TT+'?page=admin&to='+to; }
+  function clickMenu(txt){ var m=document.getElementById('mwMenu'); if(!m) return false;
+    var a=[].slice.call(m.querySelectorAll('a,button')).filter(function(x){return x.textContent.trim().indexOf(txt)===0})[0];
+    if(a){ a.click(); return true; } return false; }
+  var C=[['#FFE3C8','#9A5418'],['#D6E9FC','#2D619E'],['#FCDCEA','#9E3A66'],['#D4F5DF','#2F6B43'],['#E6DDFB','#5A43A6'],['#FFF1C9','#8A6A12'],['#E2F3F8','#226A80'],['#F3E3FB','#7C3F9E'],['#FFE3E3','#A33D3D'],['#EDEBE6','#5f5a52'],['#DDEFE4','#2F6B43'],['#E4E8FB','#3E4C9E']];
+  var SECS=[
+    ['งานประจำวัน',[
+      ['📌 มอบหมายงาน','เพิ่ม · แก้ · ติดตาม',function(){ hide(); clickMenu('มอบหมายงาน'); }],
+      ['🔁 ครูไม่อยู่/สอนแทน','บันทึกลา · จัดคนแทน',tt('subs')],
+      ['📣 ประกาศข่าวสาร','เพิ่มประกาศ + รูป/ไฟล์',tt('news')],
+      ['📅 ปฏิทินงาน','เพิ่มงาน · แก้ · ลบ',tt('acts')]]],
+    ['ข้อมูลและโครงการ',[
+      ['📁 โครงการ/กิจกรรม','+ เพิ่มรายการ · แก้ไข',function(){ hide(); show('proj'); }],
+      ['🏆 รางวัล/เกียรติบัตร','',tt('awards')],
+      ['👤 บุคลากร/รายชื่อครู','',tt('staff')],
+      ['📝 ประเมินครูผู้ช่วย','',function(){ hide(); clickMenu('ประเมินครูผู้ช่วย'); }],
+      ['🎯 ติวเข้ม O-NET ป.6','',function(){ hide(); clickMenu('🎯ติวเข้ม')||clickMenu('ติวเข้ม'); }],
+      ['🔗 ลิงก์ที่ใช้บ่อย','',tt('links')],
+      ['📂 ดาวน์โหลดเอกสาร','',tt('docs')],
+      ['👥 กลุ่มกิจกรรม/ผู้รับเช็ค','',tt('groups')]]],
+    ['รายงาน',[
+      ['📊 ภาพรวมงานครู','ใครส่งครบ ใครยังค้าง',function(){ hide(); show('admin'); var a=document.getElementById('admin'); a&&a.scrollIntoView({behavior:'smooth'}); }],
+      ['📈 สถิติการใช้งาน (วิจัย)','แดชบอร์ด',DASH]]]
+  ];
+  var hub=null;
+  function hide(){ if(hub) hub.hidden=true; document.documentElement.style.overflow=''; }
+  function build(){
+    hub=document.createElement('div'); hub.id='admHub'; hub.hidden=true;
+    hub.addEventListener('click',function(e){ if(e.target===hub) hide(); });
+    document.body.appendChild(hub);
+  }
+  function render(){
+    var h='<div class="ab"><div class="ah"><b>⚙️ หน้า Admin</b><span>';
+    if(ADM) h+='<button type="button" id="admOut">ออกจากระบบ</button> ';
+    h+='<button type="button" id="admX">✕ ปิด</button></span></div>';
+    if(!ADM){
+      h+='<div class="lg"><input id="admPw" type="password" placeholder="รหัสผ่าน admin" autocomplete="current-password"><button type="button" id="admGo">เข้าสู่ระบบ</button></div><div class="er" id="admEr"></div>';
+    } else {
+      var i=0;
+      SECS.forEach(function(s){ h+='<div class="sc">'+s[0]+'</div><div class="gr">';
+        s[1].forEach(function(b,j){ var c=C[i++%C.length], st='background:'+c[0]+';color:'+c[1];
+          var inner=b[0]+(b[1]?'<small>'+b[1]+'</small>':'');
+          h+= typeof b[2]==='string'
+            ? '<a class="t" style="'+st+'" href="'+b[2]+'" target="_blank" rel="noopener">'+inner+'</a>'
+            : '<button class="t" type="button" style="'+st+'" data-k="'+s[0]+'|'+j+'">'+inner+'</button>'; });
+        h+='</div>'; });
+      h+='<div class="nt">ปุ่มที่เปิดระบบตารางสอนจะเปิดในแท็บใหม่ ถ้าระบบนั้นถามรหัส admin ให้ใส่รหัสของระบบตารางสอน</div>';
+    }
+    hub.innerHTML=h+'</div>';
+    hub.querySelector('#admX').onclick=hide;
+    var o=hub.querySelector('#admOut'); if(o) o.onclick=function(){ ADM=false; PWD=''; S=[]; N=[]; render(); };
+    [].slice.call(hub.querySelectorAll('button[data-k]')).forEach(function(b){ var k=b.getAttribute('data-k').split('|');
+      SECS.forEach(function(s){ if(s[0]===k[0]) b.onclick=s[1][+k[1]][2]; }); });
+    var go=hub.querySelector('#admGo'); if(go){ var pw=hub.querySelector('#admPw');
+      go.onclick=login; pw.addEventListener('keydown',function(e){ if(e.key==='Enter') login(); }); setTimeout(function(){pw.focus()},100); }
+  }
+  async function login(){ var p=hub.querySelector('#admPw').value, er=hub.querySelector('#admEr'); er.textContent='กำลังตรวจสอบ...';
+    try{ var r=await api({a:'all',pw:p}); if(r.ok){ if(r.teachers){T=r.teachers;fillT()} S=r.S;N=r.N;PWD=p;ADM=true; render(); }
+      else { er.textContent=r.err==='auth'?'รหัสผ่านไม่ถูกต้อง':'เกิดข้อผิดพลาด กรุณาลองใหม่'; hub.querySelector('#admPw').value=''; } }
+    catch(e){ er.textContent='เชื่อมต่อไม่ได้ กรุณาลองใหม่'; } }
+  function openHub(ev){ if(ev) ev.preventDefault(); if(!hub) build(); render(); hub.hidden=false; document.documentElement.style.overflow='hidden'; return false; }
+  window.openAdminHub=openHub;
+
+  function addCard(){ if(document.getElementById('mwAdm')) return;
+    var w=document.createTreeWalker(document.getElementById('mwMenu')||document.body,NodeFilter.SHOW_TEXT),n,h=null;
+    while(n=w.nextNode()){ if(n.nodeValue.trim()==='ข้อมูลโรงเรียน'){h=n.parentElement;break} }
+    var g=h&&h.nextElementSibling; if(!g) return;
+    var a=document.createElement('a'); a.href='#'; a.id='mwAdm'; a.target='_self';
+    a.innerHTML='<span class="fx"><img class="i3s" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Gear/3D/gear_3d.png" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\'⚙️\'))"></span>Admin';
+    a.onclick=openHub; g.appendChild(a); }
+  function addPj(){ var tools=document.getElementById('padd'); if(!tools||document.getElementById('pjak')) return;
+    var b=document.createElement('button'); b.className='o'; b.id='pjak'; b.type='button'; b.textContent='⚙️ Admin';
+    b.onclick=openHub; tools.parentNode.insertBefore(b, tools.nextSibling); }
+  function tick(){ addCard(); addPj(); var b=document.getElementById('pjak'); if(b) b.hidden=ADM; }
+  tick(); setInterval(tick,1500);
+})();
+</script>
 </body>
 </html>
