@@ -1321,11 +1321,11 @@
         return x.k === 'new' ? '🆕 ' + dlSub(x) : x.k === 'edit' ? '✏️ ' + dlSub(x) + ' (เดิม ' + x.was + ')' : '❌ ยกเลิก คาบ ' + x.p + ' ' + x.cls + (x.subj ? ' ' + x.subj : '') + ' (เดิม ' + x.who + ')';
       }).join('\n') + '\n\n👉 ดูตารางสอนแทนล่าสุดในแอป\n' + dlLink();
     }
-    var Ls = dlSecs().filter(function (x) { return x.k !== 'pend'; }); if (!Ls.length) return '';
+    var Ls0 = dlSecs(), Ls = Ls0.filter(function (x) { return x.k !== 'pend'; }).concat(Ls0.filter(function (x) { return x.k === 'pend'; })); if (!Ls.length) return ''; // สรุปครบ: งานที่ยังไม่รับทราบไว้ท้ายสุด
     var asg = Ls.some(function (s) { return s.k === 'asg'; });
     return '📢 อัปเดตใหม่วันนี้ · ' + dlDay(d.today, 1) + '\n' + Ls.map(function (s) {
       return '\n' + s.ic + ' ' + s.h + '\n' + s.L.map(function (t) { return '• ' + t; }).join('\n') + (s.note ? '\nข้อมูล ณ ' + dlNow() + ' น. อาจเปลี่ยนแปลงตอนเช้า ดูล่าสุดในแอป' : '');
-    }).join('\n') + '\n\n' + (asg ? '👉 วิธีรับทราบงาน: กดลิงก์ด้านล่าง → เลือกชื่อของตนเอง (ครั้งแรกครั้งเดียว) → กด 👍 รับทราบ ที่งานของตนเองทุกงาน' : '👉 เปิดดูรายละเอียดในแอป') + '\n' + dlLink();
+    }).join('\n') + '\n\n' + (asg ? '👉 วิธีรับทราบงาน: กดลิงก์ด้านล่าง → เลือกชื่อของตนเอง (ครั้งแรกครั้งเดียว) → กด 👍 รับทราบ ที่งานของตนเองทุกงาน' : '👉 เปิดดูรายละเอียดในแอป') + '\n' + dlLink() + '\n\n🔑 กดรับทราบรายบุคคลได้ที่ LINE ห้องลับแสนเกษม\nhttps://lin.ee/6RZ2Ksr';
   }
   // การ์ดหน้าแรก: บรรทัดละเรื่อง · แตะเพื่อดูรายการ · งานมอบหมายกดไปหน้ารับทราบ
   function dlRender() {
