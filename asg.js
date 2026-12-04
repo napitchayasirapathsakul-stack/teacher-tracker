@@ -956,19 +956,20 @@
       if (!y.time && x.time) y.time = x.time; if (!y.place && x.place) y.place = x.place; if (!y.who && x.who) y.who = x.who;
       if (x.src === 'asg') { y.asgId = x.id; if (y.src !== 'asg') y.asgW = x.who; }
     });
-    L = keep.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time < b.time ? -1 : 1); });
+    var ek = function (x) { return x.date < td ? td + '~' : x.date; }; // งานหลายวันที่เริ่มไปแล้ว → ต่อท้ายงานที่เริ่มวันนี้
+    L = keep.sort(function (a, b) { var A = ek(a), B = ek(b); return A < B ? -1 : A > B ? 1 : (a.time < b.time ? -1 : 1); });
     UP._L = {}; L.forEach(function (x) { x._k = evk(x); x._ev = EV.M ? EV.M[x._k] || null : null; UP._L[x._k] = x; });
     L = L.filter(function (x) { return !x._ev; }).concat(L.filter(function (x) { return x._ev; }));
-    var dd = function (x) { var d = days(x.date); return x.date < td ? 'กำลังดำเนินการ' : d === 0 ? 'วันนี้!' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน'; };
+    var dd = function (x) { var d = days(x.date); return x.date < td ? (x.end === td ? 'วันสุดท้ายวันนี้' : 'กำลังดำเนินการ ถึง ' + dt({ date: x.end }).d + ' ' + dt({ date: x.end }).m) : d === 0 ? 'วันนี้!' : d === 1 ? 'พรุ่งนี้' : 'อีก ' + d + ' วัน'; };
     var lvl = function (x) { var d = days(x.date); return d <= 0 ? 'u0' : d <= 2 ? 'u1' : d <= 7 ? 'u2' : 'u3'; };
     var dt = function (x) { var p = x.date.split('-').map(Number), w = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay(); return { d: p[2], m: TMS[p[1] - 1], w: TWD[w] }; };
     var go = function (x) { return x.src === 'asg' ? ' data-asg="open"' : ' href="' + TT + '?page=acts" target="_top"'; };
     var f = L[0], fd = dt(f), rest = L.slice(1, UP.more ? 30 : 7);
     var h = '<div class="up-wrap"><div class="up-head"><div><b>⏰ งานที่ใกล้จะถึง</b><small>อีก 14 วันข้างหน้า · ' + L.length + ' รายการ</small></div><div class="up-legend"><span style="background:#0E7490">ปฏิทินงานโรงเรียน</span><span style="background:#B91C1C">กำหนดส่งงาน</span></div></div>' +
       '<div class="up-body"><a class="up-next ' + lvl(f) + '"' + go(f) + '><div class="up-cd">' + esc(dd(f)) + '</div><div class="up-nt">' + esc(f.title) + '</div>' +
-      '<div class="up-nm">' + esc('วัน' + fd.w + 'ที่ ' + fd.d + ' ' + fd.m) + (f.time ? ' · ' + esc(f.time) + ' น.' : '') + (f.place ? ' · 📍 ' + esc(f.place) : '') + '</div>' + (f.who ? '<div class="up-nm">👥 ' + esc(f.who) + '</div>' : '') + (f.asgW ? '<div class="up-nm">📌 มีงานมอบหมาย · ' + esc(f.asgW) + '</div>' : '') +
+      '<div class="up-nm">' + esc(f.end && f.end > f.date ? fd.d + (dt({ date: f.end }).m === fd.m ? '' : ' ' + fd.m) + '–' + dt({ date: f.end }).d + ' ' + dt({ date: f.end }).m : 'วัน' + fd.w + 'ที่ ' + fd.d + ' ' + fd.m) + (f.time ? ' · ' + esc(f.time) + ' น.' : '') + (f.place ? ' · 📍 ' + esc(f.place) : '') + '</div>' + (f.who ? '<div class="up-nm">👥 ' + esc(f.who) + '</div>' : '') + (f.asgW ? '<div class="up-nm">📌 มีงานมอบหมาย · ' + esc(f.asgW) + '</div>' : '') +
       '<span class="up-tag" style="background:rgba(255,255,255,.25)">' + TAG[f.src][0] + '</span>' + evBtn(f) + evChip(f) + '</a><div class="up-list">' +
-      rest.map(function (x) { var d = dt(x); return '<a class="up-it' + (x._ev ? ' up-done' : '') + '"' + go(x) + '><span class="up-date ' + lvl(x) + '"><b>' + d.d + '</b>' + d.m + '</span><span class="up-tx"><b>' + esc(x.title) + '</b><small><i style="background:' + TAG[x.src][1] + '"></i>' + esc(dd(x)) + (x.time ? ' · ' + esc(x.time) : '') + (x.who ? ' · ' + esc(x.who) : '') + (x.asgW ? ' · 📌 มอบหมาย ' + esc(x.asgW) : '') + '</small>' + evChip(x) + '</span>' + evBtn(x) + '</a>'; }).join('') +
+      rest.map(function (x) { var d = dt(x); return '<a class="up-it' + (x._ev ? ' up-done' : x.date <= td ? ' up-today' : '') + '"' + go(x) + '><span class="up-date ' + lvl(x) + '"><b>' + d.d + '</b>' + d.m + '</span><span class="up-tx"><b>' + esc(x.title) + '</b><small><i style="background:' + TAG[x.src][1] + '"></i>' + (x.date <= td && !x._ev ? '<em class="up-now">' + esc(dd(x)) + '</em>' : esc(dd(x))) + (x.time ? ' · ' + esc(x.time) : '') + (x.who ? ' · ' + esc(x.who) : '') + (x.asgW ? ' · 📌 มอบหมาย ' + esc(x.asgW) : '') + '</small>' + evChip(x) + '</span>' + evBtn(x) + '</a>'; }).join('') +
       (L.length > 7 ? '<a class="up-more" href="#" data-up="more">' + (UP.more ? 'ย่อ ▲' : 'ดูทั้งหมด ' + L.length + ' รายการ ▼') + '</a>' : '') + '</div></div></div>';
     el.innerHTML = h;
   }
@@ -1332,7 +1333,7 @@
     var asg = Ls.some(function (s) { return s.k === 'asg'; });
     return '📢 อัปเดตใหม่วันนี้ · ' + dlDay(d.today, 1) + '\n' + Ls.map(function (s) {
       return '\n' + s.ic + ' ' + s.h + '\n' + s.L.map(function (t) { return '• ' + t; }).join('\n') + (s.note ? '\nข้อมูล ณ ' + dlNow() + ' น. อาจเปลี่ยนแปลงตอนเช้า ดูล่าสุดในแอป' : '');
-    }).join('\n') + '\n\n' + (asg ? '👉 วิธีรับทราบงาน: กดลิงก์ด้านล่าง → เลือกชื่อของตนเอง (ครั้งแรกครั้งเดียว) → กด 👍 รับทราบ ที่งานของตนเองทุกงาน' : '👉 เปิดดูรายละเอียดในแอป') + '\n' + dlLink() + '\n\n🔑 กดรับทราบรายบุคคลได้ที่ LINE ห้องลับแสนเกษม\nhttps://lin.ee/6RZ2Ksr';
+    }).join('\n') + '\n\n' + (asg ? '👉 วิธีรับทราบงาน: กดลิงก์ด้านล่าง → เลือกชื่อของตนเอง (ครั้งแรกครั้งเดียว) → กด 👍 รับทราบ ที่งานของตนเองทุกงาน' : '👉 เปิดดูรายละเอียดในแอป') + '\n' + dlLink() + '\n\n🔑 กดรับทราบรายบุคคลได้ที่ LINE "Admin รองฯณพิชญา" (ห้องลับรับทราบงาน)\nhttps://lin.ee/6RZ2Ksr';
   }
   // การ์ดหน้าแรก: บรรทัดละเรื่อง · แตะเพื่อดูรายการ · งานมอบหมายกดไปหน้ารับทราบ
   function dlRender() {
@@ -1468,7 +1469,7 @@
       '.up-next.u0{background:rgba(127,29,29,.45)!important}.up-cd{font-size:30px;font-weight:800;line-height:1.1}.up-nt{font-size:18px;font-weight:700}.up-nm{font-size:13.5px;opacity:.95}.up-tag{align-self:flex-start;border-radius:99px;padding:2px 10px;font-size:12px;margin-top:4px}' +
       '@keyframes upPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 0 6px rgba(255,255,255,0)}}' +
       '.up-list{background:#fff;border-radius:14px;padding:6px 8px;color:#111}.up-it{display:flex!important;gap:10px;align-items:center;padding:6px 4px!important;border:0!important;border-bottom:1px solid #f1f5f9!important;border-radius:0!important;text-decoration:none!important;color:#111!important;background:none!important;font-weight:400!important}.up-it:hover{background:#FFF7ED!important}' +
-      '.up-date{flex:0 0 48px;text-align:center;border-radius:10px;padding:3px 0;font-size:11.5px;line-height:1.1;color:#fff}.up-date b{display:block;font-size:19px}.up-date.u0{background:#B91C1C}.up-date.u1{background:#EA580C}.up-date.u2{background:#D97706}.up-date.u3{background:#64748B}' +
+      '.up-date{flex:0 0 48px;text-align:center;border-radius:10px;padding:3px 0;font-size:11.5px;line-height:1.1;color:#fff}.up-date b{display:block;font-size:19px}.up-date.u0{background:#B91C1C}.up-it.up-today{background:#FEF2F2!important;border-left:5px solid #DC2626!important;border-radius:10px!important;margin:2px 0;padding-left:6px!important}.up-it.up-today .up-tx b{color:#B91C1C}.up-now{font-style:normal;background:#DC2626;color:#fff;font-weight:800;border-radius:99px;padding:1px 9px;margin-right:2px}.up-date.u1{background:#EA580C}.up-date.u2{background:#D97706}.up-date.u3{background:#64748B}' +
       '.up-tx{display:flex;flex-direction:column;min-width:0}.up-tx b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up-tx small{color:#6B7280;font-size:12.5px}.up-tx i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}' +
       '.up-more{display:block!important;text-align:center;padding:6px!important;border:0!important;background:none!important;color:#BE185D!important;font-size:13.5px}' +
       '@media(max-width:700px){.up-body{grid-template-columns:minmax(0,1fr)}.up-cd{font-size:26px}}' +
