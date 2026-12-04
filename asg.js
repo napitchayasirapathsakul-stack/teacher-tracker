@@ -1087,7 +1087,7 @@
   function ntOpen() {
     if (window.SKNites) return window.SKNites.open();
     toast('กำลังเปิดนิเทศการสอน…');
-    var s = document.createElement('script'); s.src = 'nites.js?v=1'; s.onload = function () { window.SKNites.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'nites.js?v=2'; s.onload = function () { window.SKNites.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
   }
   document.addEventListener('click', function (ev) { var el = ev.target.closest && ev.target.closest('[data-nt-open]'); if (el) { ev.preventDefault(); ntOpen(); } });
   // ✨ ไอคอน 3 มิติ (Fluent Emoji · Microsoft, MIT) + ธีมสดใสหน้าแรก
