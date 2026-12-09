@@ -82,7 +82,7 @@
     return o;
   }
 
-  var CSS = '#bdBox{position:fixed;inset:0;z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#FFF6E0,#FDF2F8 40%,#EEF6FF);font-family:Sarabun,"Noto Sans Thai",sans-serif;color:#2B2440;padding:env(safe-area-inset-top,0px) 0 calc(24px + env(safe-area-inset-bottom,0px))}' +
+  var CSS = '#bdBox,#bdSheet,#bdToast{color-scheme:light}#bdBox{position:fixed;inset:0;z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#FFF6E0,#FDF2F8 40%,#EEF6FF);font-family:Sarabun,"Noto Sans Thai",sans-serif;color:#2B2440;padding:env(safe-area-inset-top,0px) 0 calc(24px + env(safe-area-inset-bottom,0px))}' +
     '#bdBox *{box-sizing:border-box}#bdBox .w{max-width:560px;margin:0 auto;padding:0 14px}' +
     '#bdBox .top{display:flex;align-items:center;gap:8px;padding:12px 0 6px}#bdBox .x{border:0;background:#fff;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(80,60,120,.15);color:#2B2440;flex:none}' +
     '#bdBox .ttl{flex:1;min-width:0;font-weight:800;font-size:19px;display:flex;align-items:center;gap:6px}#bdBox .ttl img{width:34px;height:34px}' +
@@ -149,9 +149,9 @@
     '#bdBox .sub{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px solid #C9B6F2;background:#fff;color:#6E4BC9;border-radius:16px;padding:10px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}#bdBox .sub img{width:26px;height:26px}' +
     '#bdBox .it .q{display:inline-block;background:#EAFBF3;color:#1E8C62;border-radius:8px;padding:0 6px;font-size:11.5px;font-weight:800;margin-left:4px}' +
     '#bdBox .doc{background:#fff;border-radius:16px;padding:16px 14px;margin-top:10px;box-shadow:0 3px 10px rgba(80,60,120,.08);color:#1F1A2E;font-size:13.5px}' +
-    '#bdBox .doc h2{font-size:18px;text-align:center;margin:0;line-height:1.4}#bdBox .doc h3{font-size:15px;margin:16px 0 6px;color:#3A2350;border-left:5px solid var(--c,#6E4BC9);padding-left:8px}#bdBox .doc .c{text-align:center;color:#5E566E;font-size:13px}' +
-    '#bdBox .doc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}#bdBox .doc th,#bdBox .doc td{border:1px solid #DDD3EA;padding:4px 5px;vertical-align:top;overflow-wrap:anywhere}#bdBox .doc th{background:#F4EFFE;font-weight:800}' +
-    '#bdBox .doc td.n,#bdBox .doc th.n{text-align:right;white-space:nowrap}#bdBox .doc tr.tt td{font-weight:800;background:#FFF8E6}#bdBox .doc .none{color:#7A6A88;font-size:12.5px;margin:2px 0 0 13px}' +
+    '#bdBox .doc .h2c{font-size:18px;font-weight:800;text-align:center;margin:0;line-height:1.4;color:#1F1A2E}#bdBox .doc .h3c{font-size:15px;font-weight:800;margin:16px 0 6px;color:#3A2350;border-left:5px solid var(--c,#6E4BC9);padding-left:8px}#bdBox .doc .bc{text-align:center;color:#5E566E;font-size:13px}' +
+    '#bdBox .doc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}#bdBox .doc th,#bdBox .doc td{border:1px solid #DDD3EA;padding:4px 5px;vertical-align:top;overflow-wrap:anywhere}#bdBox .doc th,#bdBox .doc td{color:#1F1A2E!important;background:#fff!important;position:static!important;text-align:left;white-space:normal}#bdBox .doc th{background:#F4EFFE!important;font-weight:800}' +
+    '#bdBox .doc td.bn,#bdBox .doc th.bn{text-align:right;white-space:nowrap}#bdBox .doc tr.tt td{font-weight:800;background:#FFF8E6!important}#bdBox .doc .none{color:#7A6A88;font-size:12.5px;margin:2px 0 0 13px}' +
     '#bdBox .doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px;text-align:center;font-size:13px;line-height:1.9}' +
     '#bdBox .rtop{display:flex;gap:8px;align-items:center;margin-top:8px}#bdBox .rtop select{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid #E2D8EE;border-radius:12px;padding:9px 10px;background:#fff;color:#2B2440}' +
     '#bdBox .pdf{flex:none;border:0;background:linear-gradient(135deg,#E8578A,#C93D7C);color:#fff;border-radius:14px;padding:10px 14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}#bdBox .pdf img{width:24px;height:24px}' +
@@ -159,7 +159,7 @@
     '#bdSheet .ty .on.c{border-color:#13865A;background:#E1F6EC;color:#13865A}#bdSheet .ty .on.tr{border-color:#2E5BCC;background:#E3EEFF;color:#2E5BCC}' +
     '@media print{@page{size:A4;margin:12mm}html,body{overflow:visible!important;height:auto!important;background:#fff!important}body>*:not(#bdBox){display:none!important}' +
     '#bdBox{position:static!important;overflow:visible!important;background:#fff!important;padding:0!important}#bdBox .w{max-width:none!important;padding:0!important}#bdBox .np{display:none!important}' +
-    '#bdBox .doc{box-shadow:none!important;padding:0!important;margin:0!important;font-size:12.5pt;font-family:"TH SarabunPSK","Sarabun",sans-serif}#bdBox .doc table{font-size:11.5pt}#bdBox .doc h3{break-after:avoid}#bdBox .doc tr{break-inside:avoid}#bdBox .doc .sig{break-inside:avoid}}' +
+    '#bdBox .doc{box-shadow:none!important;padding:0!important;margin:0!important;font-size:12.5pt;font-family:"TH SarabunPSK","Sarabun",sans-serif}#bdBox .doc table{font-size:11.5pt}#bdBox .doc .h3c{break-after:avoid}#bdBox .doc tr{break-inside:avoid}#bdBox .doc .sig{break-inside:avoid}}' +
     '@media (max-width:350px){#bdBox .doc table{font-size:11.5px}#bdBox .mi b{font-size:16px}}';
 
 
@@ -211,7 +211,7 @@
   function homeView() {
     var tot = 0, ti = 0, to = 0, cards = S.acc.map(function (a) {
       var s = sum(a.id, S.mon), c = col(a.id); tot += s.bal; ti += s.inn; to += s.out;
-      return '<button class="ac" data-k="acc" data-v="' + esc(a.id) + '" style="--c:' + c[0] + '">' + ico(a.i, 'ic') + '<div class="n">' + esc(a.n) + '</div>' +
+      return '<button class="ac" data-k="acc" data-v="' + esc(a.id) + '" style="--c:' + c[0] + '">' + ico(a.i, 'ic') + '<div class="bn">' + esc(a.n) + '</div>' +
         '<div class="b">' + money(s.bal) + '</div><div class="s"><span class="in">+' + money(s.inn) + '</span><span class="out">−' + money(s.out) + '</span></div></button>';
     }).join('');
     var past = S.mon !== 'all' && S.mon < today().slice(0, 7);
@@ -283,23 +283,23 @@
   function repView() {
     var mo = S.rmon, L = mlist().slice().reverse();
     var h = '<div class="rtop np"><select data-k="rmon" aria-label="เลือกเดือน">' + L.map(function (m) { return '<option value="' + m + '"' + (m === mo ? ' selected' : '') + '>' + mTh(m, 1) + '</option>'; }).join('') + '</select><button class="pdf" data-k="pdf">' + ico('🖨️') + 'PDF</button></div>';
-    h += '<div class="doc"><div class="c">โรงเรียนวัดแสนเกษม สำนักงานเขตหนองจอก กรุงเทพมหานคร</div><h2>รายงานการเงิน ประจำเดือน' + mTh(mo, 1) + '</h2><div class="c">ข้อมูล ณ วันที่ ' + dTh(today(), 1) + '</div>';
+    h += '<div class="doc"><div class="bc">โรงเรียนวัดแสนเกษม สำนักงานเขตหนองจอก กรุงเทพมหานคร</div><div class="h2c">รายงานการเงิน ประจำเดือน' + mTh(mo, 1) + '</div><div class="bc">ข้อมูล ณ วันที่ ' + dTh(today(), 1) + '</div>';
     var T = { o: 0, i: 0, x: 0, b: 0 }, quiet = [], det = '';
-    h += '<h3>1. สรุปยอดเงินแต่ละบัญชี (บาท)</h3><table><colgroup><col style="width:27%"><col><col><col><col></colgroup><tr><th>บัญชี</th><th class="n">ยกมา</th><th class="n">รับ</th><th class="n">จ่าย</th><th class="n">คงเหลือ</th></tr>';
+    h += '<div class="h3c">1. สรุปยอดเงินแต่ละบัญชี (บาท)</div><table><colgroup><col style="width:27%"><col><col><col><col></colgroup><tr><th>บัญชี</th><th class="bn">ยกมา</th><th class="bn">รับ</th><th class="bn">จ่าย</th><th class="bn">คงเหลือ</th></tr>';
     S.acc.forEach(function (a) {
       var s = sum(a.id, mo); T.o += s.open; T.i += s.inn; T.x += s.out; T.b += s.bal;
-      h += '<tr><td>' + esc(a.n) + '</td><td class="n">' + money(s.open) + '</td><td class="n">' + money(s.inn) + '</td><td class="n">' + money(s.out) + '</td><td class="n">' + money(s.bal) + '</td></tr>';
+      h += '<tr><td>' + esc(a.n) + '</td><td class="bn">' + money(s.open) + '</td><td class="bn">' + money(s.inn) + '</td><td class="bn">' + money(s.out) + '</td><td class="bn">' + money(s.bal) + '</td></tr>';
       if (!s.rows.length) { quiet.push(a.n); return; }
-      det += '<div style="font-weight:800;margin:10px 0 4px;color:' + col(a.id)[0] + '">' + esc(a.n) + '</div><table><colgroup><col style="width:16%"><col style="width:44%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>วันที่</th><th>รายการ</th><th class="n">รับ/จ่าย</th><th class="n">คงเหลือ</th></tr>' +
-        s.rows.map(function (r) { var t = r.t; return '<tr><td>' + dTh(t.d) + '</td><td>' + esc(t.x) + (t.q ? ' (' + esc(t.q) + ')' : '') + (t.w ? '<br><small>' + (t.t === 'in' ? 'จาก ' : 'ผู้เบิก ') + esc(t.w) + '</small>' : '') + '</td><td class="n">' + (t.t === 'in' ? '+' : '−') + money(t.m) + '</td><td class="n">' + money(r.b) + '</td></tr>'; }).join('') + '</table>';
+      det += '<div style="font-weight:800;margin:10px 0 4px;color:' + col(a.id)[0] + '">' + esc(a.n) + '</div><table><colgroup><col style="width:16%"><col style="width:44%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>วันที่</th><th>รายการ</th><th class="bn">รับ/จ่าย</th><th class="bn">คงเหลือ</th></tr>' +
+        s.rows.map(function (r) { var t = r.t; return '<tr><td>' + dTh(t.d) + '</td><td>' + esc(t.x) + (t.q ? ' (' + esc(t.q) + ')' : '') + (t.w ? '<br><small>' + (t.t === 'in' ? 'จาก ' : 'ผู้เบิก ') + esc(t.w) + '</small>' : '') + '</td><td class="bn">' + (t.t === 'in' ? '+' : '−') + money(t.m) + '</td><td class="bn">' + money(r.b) + '</td></tr>'; }).join('') + '</table>';
     });
-    h += '<tr class="tt"><td>รวม</td><td class="n">' + money(T.o) + '</td><td class="n">' + money(T.i) + '</td><td class="n">' + money(T.x) + '</td><td class="n">' + money(T.b) + '</td></tr></table>';
-    h += '<h3>2. รายละเอียดรายรับ-รายจ่าย</h3>' + (det || '<div class="none">ไม่มีรายการในเดือนนี้</div>') + (quiet.length && det ? '<div class="none" style="margin-top:6px">ไม่มีความเคลื่อนไหว: ' + esc(quiet.join(', ')) + '</div>' : '');
+    h += '<tr class="tt"><td>รวม</td><td class="bn">' + money(T.o) + '</td><td class="bn">' + money(T.i) + '</td><td class="bn">' + money(T.x) + '</td><td class="bn">' + money(T.b) + '</td></tr></table>';
+    h += '<div class="h3c">2. รายละเอียดรายรับ-รายจ่าย</div>' + (det || '<div class="none">ไม่มีรายการในเดือนนี้</div>') + (quiet.length && det ? '<div class="none" style="margin-top:6px">ไม่มีความเคลื่อนไหว: ' + esc(quiet.join(', ')) + '</div>' : '');
     var f = foodOf(mo), un = f.rows.filter(function (r) { return !r.pay; }).map(function (r) { return r.p.nk || r.p.n; });
-    h += '<h3>3. ค่าอาหารครูประจำเดือน</h3><div style="margin-left:13px;line-height:1.7">จ่ายแล้ว ' + f.paid + ' จาก ' + S.fm.length + ' คน รวม <b>' + money(f.tot) + '</b> บาท (เงินสด ' + money(f.cash) + ' · โอน ' + money(f.tr) + ')' + (un.length ? '<br>ยังไม่จ่าย: ' + esc(un.join(', ')) : '<br>จ่ายครบทุกคน') + '</div>';
-    var bt = 0; h += '<h3>4. ยอดคงเหลือสมุดบัญชีธนาคาร (บาท)</h3><table><colgroup><col style="width:58%"><col style="width:22%"><col style="width:20%"></colgroup><tr><th>ชื่อบัญชี</th><th class="n">คงเหลือ</th><th>ณ วันที่</th></tr>' +
-      S.bank.map(function (b) { if (b.m != null) bt += b.m; return '<tr><td>' + esc(b.n) + ' <small>(' + esc(b.bk) + ')</small></td><td class="n">' + (b.m == null ? '—' : money(b.m)) + '</td><td>' + (b.d ? dTh(b.d) : '—') + '</td></tr>'; }).join('') +
-      '<tr class="tt"><td>รวม</td><td class="n">' + money(bt) + '</td><td></td></tr></table>';
+    h += '<div class="h3c">3. ค่าอาหารครูประจำเดือน</div><div style="margin-left:13px;line-height:1.7">จ่ายแล้ว ' + f.paid + ' จาก ' + S.fm.length + ' คน รวม <b>' + money(f.tot) + '</b> บาท (เงินสด ' + money(f.cash) + ' · โอน ' + money(f.tr) + ')' + (un.length ? '<br>ยังไม่จ่าย: ' + esc(un.join(', ')) : '<br>จ่ายครบทุกคน') + '</div>';
+    var bt = 0; h += '<div class="h3c">4. ยอดคงเหลือสมุดบัญชีธนาคาร (บาท)</div><table><colgroup><col style="width:58%"><col style="width:22%"><col style="width:20%"></colgroup><tr><th>ชื่อบัญชี</th><th class="bn">คงเหลือ</th><th>ณ วันที่</th></tr>' +
+      S.bank.map(function (b) { if (b.m != null) bt += b.m; return '<tr><td>' + esc(b.n) + ' <small>(' + esc(b.bk) + ')</small></td><td class="bn">' + (b.m == null ? '—' : money(b.m)) + '</td><td>' + (b.d ? dTh(b.d) : '—') + '</td></tr>'; }).join('') +
+      '<tr class="tt"><td>รวม</td><td class="bn">' + money(bt) + '</td><td></td></tr></table>';
     h += '<div class="sig"><div>ลงชื่อ ....................................<br>(' + esc(S.fn || '....................................') + ')<br>ครูการเงิน ผู้รายงาน</div><div>ลงชื่อ ....................................<br>(นางสาวกาญจนา ทับทิมศรี)<br>ผู้อำนวยการสถานศึกษา โรงเรียนวัดแสนเกษม</div></div></div>';
     h += '<div class="foot np">กด PDF แล้วเลือก <b>บันทึกเป็น PDF</b> · ถ้าเปิดจาก LINE ให้กด ⋯ เปิดใน Chrome/Safari ก่อน</div>';
     return h;
