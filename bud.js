@@ -73,10 +73,12 @@
   }
   function months() { return mlist().slice(-6); }
   function foodOf(mo) { // {rows:[{p, pay}], paid, cash, tr, tot, due}
-    var o = { rows: [], paid: 0, cash: 0, tr: 0, tot: 0, due: 0 };
+    var o = { rows: [], paid: 0, cash: 0, tr: 0, tot: 0, due: 0, skip: 0, n: 0 };
     S.fm.forEach(function (p) {
       var pay = S.fp.filter(function (x) { return x.mo === mo && x.n === p.n && x.h; })[0] || null;
-      o.rows.push({ p: p, pay: pay }); o.due += p.r;
+      o.rows.push({ p: p, pay: pay });
+      if (pay && !(pay.m > 0)) { o.skip++; return; } // 0 บาท = ไม่เก็บเดือนนี้ ไม่นับรวม
+      o.n++; o.due += p.r;
       if (pay) { o.paid++; o.tot += pay.m; if (pay.h === 'โอน') o.tr += pay.m; else o.cash += pay.m; }
     });
     return o;
@@ -143,7 +145,7 @@
     '#bdBox .bk .am{font-size:16px}#bdBox .na{color:#A79BB5;font-weight:700;font-size:13px}' +
     '#bdBox .fs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}#bdBox .fs div{background:#fff;border-radius:14px;padding:7px 6px;font-size:12px;color:#7A6A88;text-align:center}#bdBox .fs b{display:block;font-size:16px;color:#2B2440}' +
     '#bdBox .bar{height:12px;border-radius:8px;background:#F1ECF6;overflow:hidden;margin-top:10px}#bdBox .bar i{display:block;height:100%;background:linear-gradient(90deg,#FF8FA3,#E8578A);border-radius:8px}' +
-    '#bdBox .fp{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #F1ECF6;width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left}#bdBox .fp:last-child{border-bottom:0}#bdBox button.fp{cursor:pointer}' +
+    '#bdBox .pill.z{background:#EEEAF2;color:#7A6A88}#bdBox .fp{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #F1ECF6;width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left}#bdBox .fp:last-child{border-bottom:0}#bdBox button.fp{cursor:pointer}' +
     '#bdBox .fp .no{width:26px;flex:none;color:#A79BB5;font-weight:700;text-align:center}#bdBox .fp .t{flex:1;min-width:0}#bdBox .fp .t b{display:block;font-size:14.5px;overflow-wrap:anywhere}#bdBox .fp .t span{font-size:12px;color:#7A6A88}' +
     '#bdBox .pill{flex:none;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:800;white-space:nowrap}#bdBox .pill.c{background:#E1F6EC;color:#13865A}#bdBox .pill.tr{background:#E3EEFF;color:#2E5BCC}#bdBox .pill.n{background:#FDE7EA;color:#D23A4E}' +
     '#bdBox .sub{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px solid #C9B6F2;background:#fff;color:#6E4BC9;border-radius:16px;padding:10px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}#bdBox .sub img{width:26px;height:26px}' +
@@ -223,7 +225,7 @@
     h += '<div class="mn">' +
       '<button class="mi m3" data-k="go" data-v="rep">' + ico('📄') + '<div class="t"><b>รายงานประจำเดือน</b><small>สรุปทุกบัญชี · ดาวน์โหลด PDF ใช้ในที่ประชุม</small></div><span class="r">›</span></button>' +
       '<button class="mi m1" data-k="go" data-v="bank">' + ico('📒') + '<div class="t"><b>สมุดบัญชีธนาคาร</b><small>' + S.bank.length + ' เล่ม · รวม ' + money(bk.t) + ' ฿' + (bk.na ? ' · ยังไม่ระบุยอด ' + bk.na + ' เล่ม' : '') + '</small></div><span class="r">›</span></button>' +
-      '<button class="mi m2" data-k="go" data-v="food">' + ico('🍱') + '<div class="t"><b>ค่าอาหารรายเดือน</b><small>' + mTh(today().slice(0, 7), 1) + ' จ่ายแล้ว ' + fd.paid + '/' + S.fm.length + ' คน · ' + money(fd.tot) + ' ฿</small></div><span class="r">›</span></button></div>';
+      '<button class="mi m2" data-k="go" data-v="food">' + ico('🍱') + '<div class="t"><b>ค่าอาหารรายเดือน</b><small>' + mTh(today().slice(0, 7), 1) + ' จ่ายแล้ว ' + fd.paid + '/' + fd.n + ' คน · ' + money(fd.tot) + ' ฿</small></div><span class="r">›</span></button></div>';
     h += '<div class="sec">' + ico('💰', '').replace('<img ', '<img style="width:24px;height:24px" ') + 'บัญชีเงิน ' + S.acc.length + ' บัญชี</div>';
     h += chips('mon', months()) + '<div class="g">' + cards + '</div>';
     if (can()) h += '<button class="add" data-k="new">' + ico('💸') + 'เพิ่มรายการรับ / เบิกจ่าย</button>';
@@ -264,13 +266,13 @@
     return h;
   }
   function foodView() {
-    var mo = S.fmon, f = foodOf(mo), pc = S.fm.length ? Math.round(f.paid * 100 / S.fm.length) : 0;
+    var mo = S.fmon, f = foodOf(mo), pc = f.n ? Math.round(f.paid * 100 / f.n) : 0;
     var h = chips('fmon', mlist().slice(-6));
-    h += '<div class="hd" style="--c:#E8578A">' + ico('🍱', 'ic') + '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;color:#7A6A88">ค่าอาหาร' + mTh(mo, 1) + '</div><div class="b">' + money(f.tot) + ' ฿</div><div style="font-size:12.5px;color:#7A6A88">จ่ายแล้ว ' + f.paid + ' จาก ' + S.fm.length + ' คน · ควรได้ ' + money(f.due) + ' ฿</div><div class="bar"><i style="width:' + pc + '%"></i></div></div></div>';
-    h += '<div class="fs"><div>เงินสด<b class="in">' + money(f.cash) + '</b></div><div>โอน<b style="color:#2E5BCC">' + money(f.tr) + '</b></div><div>ยังไม่จ่าย<b class="out">' + (S.fm.length - f.paid) + ' คน</b></div></div>';
+    h += '<div class="hd" style="--c:#E8578A">' + ico('🍱', 'ic') + '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;color:#7A6A88">ค่าอาหาร' + mTh(mo, 1) + '</div><div class="b">' + money(f.tot) + ' ฿</div><div style="font-size:12.5px;color:#7A6A88">จ่ายแล้ว ' + f.paid + ' จาก ' + f.n + ' คน' + (f.skip ? ' (ไม่เก็บ ' + f.skip + ')' : '') + ' · ควรได้ ' + money(f.due) + ' ฿</div><div class="bar"><i style="width:' + pc + '%"></i></div></div></div>';
+    h += '<div class="fs"><div>เงินสด<b class="in">' + money(f.cash) + '</b></div><div>โอน<b style="color:#2E5BCC">' + money(f.tr) + '</b></div><div>ยังไม่จ่าย<b class="out">' + (f.n - f.paid) + ' คน</b></div></div>';
     h += '<div class="li">' + f.rows.map(function (r, i) {
-      var p = r.pay, pill = p ? '<span class="pill ' + (p.h === 'โอน' ? 'tr' : 'c') + '">' + esc(p.h) + '</span>' : '<span class="pill n">ยังไม่จ่าย</span>';
-      var inner = '<span class="no">' + (i + 1) + '</span><div class="t"><b>' + esc(r.p.nk || r.p.n) + '</b><span>' + (p ? 'จ่าย ' + money(p.m) + ' ฿ · ' + dTh(p.d) : esc(r.p.nk ? r.p.n : '') + ' · ' + money(r.p.r) + ' ฿') + '</span></div>' + pill;
+      var p = r.pay, z = p && !(p.m > 0), pill = z ? '<span class="pill z">ไม่เก็บ</span>' : p ? '<span class="pill ' + (p.h === 'โอน' ? 'tr' : 'c') + '">' + esc(p.h) + '</span>' : '<span class="pill n">ยังไม่จ่าย</span>';
+      var inner = '<span class="no">' + (i + 1) + '</span><div class="t"><b>' + esc(r.p.nk || r.p.n) + '</b><span>' + (z ? '0 ฿ · ไม่เก็บเดือนนี้' : p ? 'จ่าย ' + money(p.m) + ' ฿ · ' + dTh(p.d) : esc(r.p.nk ? r.p.n : '') + ' · ' + money(r.p.r) + ' ฿') + '</span></div>' + pill;
       return can() ? '<button class="fp" data-k="fpay" data-v="' + i + '">' + inner + '</button>' : '<div class="fp">' + inner + '</div>';
     }).join('') + '</div>';
     if (can()) {
@@ -295,8 +297,8 @@
     });
     h += '<tr class="tt"><td>รวม</td><td class="bn">' + money(T.o) + '</td><td class="bn">' + money(T.i) + '</td><td class="bn">' + money(T.x) + '</td><td class="bn">' + money(T.b) + '</td></tr></table>';
     h += '<div class="h3c">2. รายละเอียดรายรับ-รายจ่าย</div>' + (det || '<div class="none">ไม่มีรายการในเดือนนี้</div>') + (quiet.length && det ? '<div class="none" style="margin-top:6px">ไม่มีความเคลื่อนไหว: ' + esc(quiet.join(', ')) + '</div>' : '');
-    var f = foodOf(mo), un = f.rows.filter(function (r) { return !r.pay; }).map(function (r) { return r.p.nk || r.p.n; });
-    h += '<div class="h3c">3. ค่าอาหารครูประจำเดือน</div><div style="margin-left:13px;line-height:1.7">จ่ายแล้ว ' + f.paid + ' จาก ' + S.fm.length + ' คน รวม <b>' + money(f.tot) + '</b> บาท (เงินสด ' + money(f.cash) + ' · โอน ' + money(f.tr) + ')' + (un.length ? '<br>ยังไม่จ่าย: ' + esc(un.join(', ')) : '<br>จ่ายครบทุกคน') + '</div>';
+    var f = foodOf(mo), un = f.rows.filter(function (r) { return !r.pay; }).map(function (r) { return r.p.nk || r.p.n; }), sk = f.rows.filter(function (r) { return r.pay && !(r.pay.m > 0); }).map(function (r) { return r.p.nk || r.p.n; });
+    h += '<div class="h3c">3. ค่าอาหารครูประจำเดือน</div><div style="margin-left:13px;line-height:1.7">จ่ายแล้ว ' + f.paid + ' จาก ' + f.n + ' คน รวม <b>' + money(f.tot) + '</b> บาท (เงินสด ' + money(f.cash) + ' · โอน ' + money(f.tr) + ')' + (un.length ? '<br>ยังไม่จ่าย: ' + esc(un.join(', ')) : '<br>จ่ายครบทุกคน') + (sk.length ? '<br>ไม่เก็บเดือนนี้: ' + esc(sk.join(', ')) : '') + '</div>';
     var bt = 0; h += '<div class="h3c">4. ยอดคงเหลือสมุดบัญชีธนาคาร (บาท)</div><table><colgroup><col style="width:58%"><col style="width:22%"><col style="width:20%"></colgroup><tr><th>ชื่อบัญชี</th><th class="bn">คงเหลือ</th><th>ณ วันที่</th></tr>' +
       S.bank.map(function (b) { if (b.m != null) bt += b.m; return '<tr><td>' + esc(b.n) + ' <small>(' + esc(b.bk) + ')</small></td><td class="bn">' + (b.m == null ? '—' : money(b.m)) + '</td><td>' + (b.d ? dTh(b.d) : '—') + '</td></tr>'; }).join('') +
       '<tr class="tt"><td>รวม</td><td class="bn">' + money(bt) + '</td><td></td></tr></table>';
@@ -359,6 +361,7 @@
     h += '<div class="hint" style="margin-top:0">' + esc(f.n) + '</div>';
     h += '<label>จ่ายโดย</label><div class="ty"><button data-k="fh" data-v="cash" class="c ' + (f.h === 'cash' ? 'on' : '') + '">' + ico('💵') + 'เงินสด</button><button data-k="fh" data-v="transfer" class="tr ' + (f.h === 'transfer' ? 'on' : '') + '">' + ico('💳') + 'โอน</button></div>';
     h += '<div class="two"><div><label for="bdM">จำนวนเงิน (บาท)</label><input id="bdM" class="amt" inputmode="decimal" value="' + esc(f.m) + '"></div><div><label for="bdD">วันที่จ่าย</label><input id="bdD" type="date" value="' + esc(f.d) + '"></div></div>';
+    h += '<div class="hint">ไม่เก็บเดือนนี้ (เช่น ครูเพิ่งบรรจุ) ใส่ 0 บาท ระบบจะไม่นับรวมเงิน</div>';
     h += tail(f, f.paid ? '↩️ ยกเลิก (ยังไม่จ่าย)' : '');
     h += '<div class="foot" style="margin-top:10px"><button class="lnk" data-k="foff" style="color:#D23A4E">เอาชื่อนี้ออกจากรายชื่อค่าอาหาร</button></div>';
     return h;
@@ -476,7 +479,7 @@
       if (f.m !== '' && !isFinite(m)) return bad(f, 'ยอดคงเหลือไม่ถูกต้อง');
       o = { a: 'bank', id: f.id, bk: f.bk, br: f.br, n: f.n, no: f.no, m: f.m === '' ? '' : m, d: f.d, note: f.note };
     } else if (f.kind === 'food') {
-      if (!(m > 0)) return bad(f, 'กรุณาใส่จำนวนเงิน'); if (!ok(f.d)) return bad(f, 'กรุณาเลือกวันที่');
+      if (!isFinite(m) || m < 0) return bad(f, 'กรุณาใส่จำนวนเงิน (ไม่เก็บใส่ 0)'); if (!ok(f.d)) return bad(f, 'กรุณาเลือกวันที่');
       o = { a: 'food', mo: f.mo, n: f.n, h: f.h, m: m, d: f.d };
     } else if (f.kind === 'fmem') {
       if (!f.n) return bad(f, 'กรุณาใส่ชื่อ-นามสกุล');
