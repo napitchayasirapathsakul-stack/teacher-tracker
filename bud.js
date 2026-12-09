@@ -4,7 +4,7 @@
  * ครูทุกคนดูยอดได้ · แอดมิน = รองฯ (รหัสผู้บริหาร) + ครูการเงิน (รหัสครูการเงิน) เพิ่ม/แก้/ลบได้
  * ยอดคงเหลือ = ยอดยกมา + รับเข้า − เบิกจ่าย (นับรายการตั้งแต่วันที่ยกมา) คำนวณในแอปทุกครั้ง */
 (function () {
-  var BUD = ''; // URL เว็บแอปของ Apps Script งบประมาณ (ลงท้าย /exec) — ใส่หลังรองฯ ติดตั้งสคริปต์
+  var BUD = 'https://script.google.com/macros/s/AKfycbzqfKI02fX2b0r7VjJQsP_GoSjnKtyGsz8MQZ7iZiiyY0c0nnUPvDuXq5qWD4fDNfCX/exec'; // เว็บแอป Apps Script "งบประมาณโรงเรียน" (ติดตั้ง 9 ธ.ค. 69)
   var START = '2026-11'; // เปิดภาคเรียน พ.ย. 2569
   var I3D = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
   var IC = {
