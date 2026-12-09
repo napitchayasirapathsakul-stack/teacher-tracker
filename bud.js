@@ -299,9 +299,6 @@
     h += '<div class="h3c">2. รายละเอียดรายรับ-รายจ่าย</div>' + (det || '<div class="none">ไม่มีรายการในเดือนนี้</div>') + (quiet.length && det ? '<div class="none" style="margin-top:6px">ไม่มีความเคลื่อนไหว: ' + esc(quiet.join(', ')) + '</div>' : '');
     var f = foodOf(mo), un = f.rows.filter(function (r) { return !r.pay; }).map(function (r) { return r.p.nk || r.p.n; }), sk = f.rows.filter(function (r) { return r.pay && !(r.pay.m > 0); }).map(function (r) { return r.p.nk || r.p.n; });
     h += '<div class="h3c">3. ค่าอาหารครูประจำเดือน</div><div style="margin-left:13px;line-height:1.7">จ่ายแล้ว ' + f.paid + ' จาก ' + f.n + ' คน รวม <b>' + money(f.tot) + '</b> บาท (เงินสด ' + money(f.cash) + ' · โอน ' + money(f.tr) + ')' + (un.length ? '<br>ยังไม่จ่าย: ' + esc(un.join(', ')) : '<br>จ่ายครบทุกคน') + (sk.length ? '<br>ไม่เก็บเดือนนี้: ' + esc(sk.join(', ')) : '') + '</div>';
-    var bt = 0; h += '<div class="h3c">4. ยอดคงเหลือสมุดบัญชีธนาคาร (บาท)</div><table><colgroup><col style="width:58%"><col style="width:22%"><col style="width:20%"></colgroup><tr><th>ชื่อบัญชี</th><th class="bn">คงเหลือ</th><th>ณ วันที่</th></tr>' +
-      S.bank.map(function (b) { if (b.m != null) bt += b.m; return '<tr><td>' + esc(b.n) + ' <small>(' + esc(b.bk) + ')</small></td><td class="bn">' + (b.m == null ? '—' : money(b.m)) + '</td><td>' + (b.d ? dTh(b.d) : '—') + '</td></tr>'; }).join('') +
-      '<tr class="tt"><td>รวม</td><td class="bn">' + money(bt) + '</td><td></td></tr></table>';
     h += '<div class="sig"><div>ลงชื่อ ....................................<br>(' + esc(S.fn || '....................................') + ')<br>ครูการเงิน ผู้รายงาน</div><div>ลงชื่อ ....................................<br>(นางสาวกาญจนา ทับทิมศรี)<br>ผู้อำนวยการสถานศึกษา โรงเรียนวัดแสนเกษม</div></div></div>';
     h += '<div class="foot np">กด PDF แล้วเลือก <b>บันทึกเป็น PDF</b> · ถ้าเปิดจาก LINE ให้กด ⋯ เปิดใน Chrome/Safari ก่อน</div>';
     return h;
