@@ -1095,7 +1095,7 @@
   function bdOpen() {
     if (window.SKBud) return window.SKBud.open();
     toast('กำลังเปิดงบประมาณ…');
-    var s = document.createElement('script'); s.src = 'bud.js?v=3'; s.onload = function () { window.SKBud.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'bud.js?v=4'; s.onload = function () { window.SKBud.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
   }
   document.addEventListener('click', function (ev) { var el = ev.target.closest && ev.target.closest('[data-bud-open]'); if (el) { ev.preventDefault(); bdOpen(); } });
   // ✨ ไอคอน 3 มิติ (Fluent Emoji · Microsoft, MIT) + ธีมสดใสหน้าแรก
