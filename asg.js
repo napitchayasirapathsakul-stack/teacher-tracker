@@ -1091,9 +1091,16 @@
     var s = document.createElement('script'); s.src = 'nites.js?v=2'; s.onload = function () { window.SKNites.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
   }
   document.addEventListener('click', function (ev) { var el = ev.target.closest && ev.target.closest('[data-nt-open]'); if (el) { ev.preventDefault(); ntOpen(); } });
+  // 💰 งบประมาณโรงเรียน (โหลดไฟล์ bud.js เมื่อกดเท่านั้น)
+  function bdOpen() {
+    if (window.SKBud) return window.SKBud.open();
+    toast('กำลังเปิดงบประมาณ…');
+    var s = document.createElement('script'); s.src = 'bud.js?v=2'; s.onload = function () { window.SKBud.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
+  }
+  document.addEventListener('click', function (ev) { var el = ev.target.closest && ev.target.closest('[data-bud-open]'); if (el) { ev.preventDefault(); bdOpen(); } });
   // ✨ ไอคอน 3 มิติ (Fluent Emoji · Microsoft, MIT) + ธีมสดใสหน้าแรก
   var I3D = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
-  var I3M = { '👩‍🏫': 'Woman teacher/Default/3D/woman_teacher_3d_default.png', '📊': 'Bar chart/3D/bar_chart_3d.png', '🔮': 'Crystal ball/3D/crystal_ball_3d.png', '📅': 'Calendar/3D/calendar_3d.png', '🗓': 'Spiral calendar/3D/spiral_calendar_3d.png', '📢': 'Loudspeaker/3D/loudspeaker_3d.png', '📘': 'Blue book/3D/blue_book_3d.png', '🎓': 'Graduation cap/3D/graduation_cap_3d.png', '🏆': 'Trophy/3D/trophy_3d.png', '📁': 'File folder/3D/file_folder_3d.png', '📌': 'Pushpin/3D/pushpin_3d.png', '👥': 'Busts in silhouette/3D/busts_in_silhouette_3d.png', '📣': 'Megaphone/3D/megaphone_3d.png', '🏛️': 'Classical building/3D/classical_building_3d.png', '👤': 'Bust in silhouette/3D/bust_in_silhouette_3d.png', '📂': 'Open file folder/3D/open_file_folder_3d.png', '⏰': 'Alarm clock/3D/alarm_clock_3d.png', '📤': 'Outbox tray/3D/outbox_tray_3d.png', '🏫': 'School/3D/school_3d.png', '🔗': 'Link/3D/link_3d.png', '🎯': 'Direct hit/3D/direct_hit_3d.png', '📝': 'Memo/3D/memo_3d.png', '🔎': 'Magnifying glass tilted right/3D/magnifying_glass_tilted_right_3d.png' };
+  var I3M = { '💰': 'Money bag/3D/money_bag_3d.png', '👩‍🏫': 'Woman teacher/Default/3D/woman_teacher_3d_default.png', '📊': 'Bar chart/3D/bar_chart_3d.png', '🔮': 'Crystal ball/3D/crystal_ball_3d.png', '📅': 'Calendar/3D/calendar_3d.png', '🗓': 'Spiral calendar/3D/spiral_calendar_3d.png', '📢': 'Loudspeaker/3D/loudspeaker_3d.png', '📘': 'Blue book/3D/blue_book_3d.png', '🎓': 'Graduation cap/3D/graduation_cap_3d.png', '🏆': 'Trophy/3D/trophy_3d.png', '📁': 'File folder/3D/file_folder_3d.png', '📌': 'Pushpin/3D/pushpin_3d.png', '👥': 'Busts in silhouette/3D/busts_in_silhouette_3d.png', '📣': 'Megaphone/3D/megaphone_3d.png', '🏛️': 'Classical building/3D/classical_building_3d.png', '👤': 'Bust in silhouette/3D/bust_in_silhouette_3d.png', '📂': 'Open file folder/3D/open_file_folder_3d.png', '⏰': 'Alarm clock/3D/alarm_clock_3d.png', '📤': 'Outbox tray/3D/outbox_tray_3d.png', '🏫': 'School/3D/school_3d.png', '🔗': 'Link/3D/link_3d.png', '🎯': 'Direct hit/3D/direct_hit_3d.png', '📝': 'Memo/3D/memo_3d.png', '🔎': 'Magnifying glass tilted right/3D/magnifying_glass_tilted_right_3d.png' };
   function i3d(e, cls) { var p = I3M[e]; return p ? '<img class="' + cls + '" src="' + I3D + encodeURI(p) + '" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\'' + e + '\'))">' : e; }
   function fx3d() {
     var m = document.getElementById('mwMenu'); if (!m) return;
@@ -1114,6 +1121,7 @@
       '#mwMenu .mw-big a::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:fxSh 3.2s ease-in-out infinite;pointer-events:none}' +
       '.mw-b1{background:linear-gradient(135deg,#38BDF8,#6366F1)!important}.mw-b2{background:linear-gradient(135deg,#A78BFA,#EC4899)!important}' +
       '.mw-b3{background:linear-gradient(120deg,#F472B6,#C084FC 40%,#818CF8 70%,#FBBF24)!important;background-size:200% 200%!important;animation:fxFlow 6s ease infinite}' +
+      '.mw-b4{background:linear-gradient(135deg,#F59E0B,#10B981)!important}' +
       '#mwMenu .sp{position:absolute;font-size:17px;animation:fxTw 1.6s ease-in-out infinite;pointer-events:none;text-shadow:none}' +
       '#mwMenu .g a{background:#fff!important;border:2px solid #EDE9FE!important;border-radius:16px!important;color:#1E1B4B!important;font-weight:700!important;box-shadow:0 3px 10px rgba(124,58,237,.10);transition:transform .15s,box-shadow .15s}' +
       '#mwMenu .g a:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(124,58,237,.2)}#mwMenu .g a>span:first-child{display:inline-flex}' +
@@ -1237,7 +1245,7 @@
     var A = function (href, ic, tx, extra) { return '<a href="' + href + '"' + (extra || ' target="_top"') + '><span>' + ic + '</span>' + tx + '</a>'; };
     var html = '<div id="mwMenu"><div id="pushBar"></div><div id="nwBar"></div><div id="dlCard"></div><div id="newsBan"></div><div id="upBan"></div><div class="mw-big"><a href="#" data-mw="open:me" class="mw-b1"><span>👩‍🏫</span><div>งานของฉัน<small>เลือกชื่อครั้งเดียว เห็นงานทุกเมนู ส่งแล้ว/ยังไม่ส่ง และส่งงานได้จากที่นี่</small></div></a>' +
       '<a href="#" data-mw="open:all" class="mw-b2"><span>📊</span><div>ภาพรวมงานครู<small>ตารางสรุปทุกคน ใครส่งครบ ใครยังค้าง (ดูได้ทุกคน)</small></div></a>' +
-      '<a href="#" data-hr-open="1" class="mw-b3"><span>🔮</span><div>ดวงของฉันวันนี้<small>งานของฉันวันนี้ · ดวงรายวันตามวันเกิด · ไพ่เลอนอร์ม็อง</small></div></a></div>' +
+      '<a href="#" data-hr-open="1" class="mw-b3"><span>🔮</span><div>ดวงของฉันวันนี้<small>งานของฉันวันนี้ · ดวงรายวันตามวันเกิด · ไพ่เลอนอร์ม็อง</small></div></a><a href="#" data-bud-open="1" class="mw-b4"><span>💰</span><div>งบประมาณโรงเรียน<small>ยอดเงิน 8 บัญชี · สมุดบัญชีธนาคาร · ค่าอาหาร · รายงานประจำเดือน PDF</small></div></a></div>' +
       '<div class="h">📅 ตารางและสอนแทน</div><div class="g">' + A(TT, '📅', 'ตารางสอน') + A(TT + '?page=daily', '🗓', 'ตารางรายวัน') + A(TT + '?page=subtoday', '📢', 'จัดสอนแทนวันนี้', ' target="_top" data-sec="subs"') + '<a href="#" data-on-open="1"><span>🎯</span>ติวเข้ม O-NET ป.6</a></div>' +
       '<div class="h">📤 ส่งงาน</div><div class="g">' + A(TT + '?page=plans', '📘', 'ส่งแผนการสอน') + A(TT + '?page=training', '🎓', 'รายงานการอบรม') + A(TT + '?page=awards', '🏆', 'รางวัล/เกียรติบัตร', ' target="_top" data-sec="awards"') +
       A('#', '📁', 'โครงการ/กิจกรรม', ' data-mw="proj"') + '<a href="#" data-asg="open" data-sec="asg"><span>📌</span>มอบหมายงาน<em id="asgNb" style="display:none"></em></a></div>' +
@@ -1474,7 +1482,7 @@
       '.up-more{display:block!important;text-align:center;padding:6px!important;border:0!important;background:none!important;color:#BE185D!important;font-size:13.5px}' +
       '@media(max-width:700px){.up-body{grid-template-columns:minmax(0,1fr)}.up-cd{font-size:26px}}' +
       '.mw-big{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mw-big a{text-decoration:none!important;display:flex!important;gap:12px;align-items:center;padding:14px 16px!important;border-radius:14px!important;color:#fff!important;border:0!important;font-size:19px;font-weight:700}' +
-      '.mw-big a>span{font-size:32px}.mw-big small{display:block;font-weight:400;font-size:13px;opacity:.92}.mw-b1{background:linear-gradient(135deg,#2563EB,#1D4ED8)!important}.mw-b2{background:linear-gradient(135deg,#7C3AED,#6D28D9)!important}.mw-b3{grid-column:1/-1;background:linear-gradient(135deg,#4C1D95,#BE185D)!important}' +
+      '.mw-big a>span{font-size:32px}.mw-big small{display:block;font-weight:400;font-size:13px;opacity:.92}.mw-b1{background:linear-gradient(135deg,#2563EB,#1D4ED8)!important}.mw-b2{background:linear-gradient(135deg,#7C3AED,#6D28D9)!important}.mw-b4{grid-column:1/-1;background:linear-gradient(135deg,#F59E0B,#10B981)!important}.mw-b3{grid-column:1/-1;background:linear-gradient(135deg,#4C1D95,#BE185D)!important}' +
       '#mwBox{max-width:1200px;margin:12px auto;padding:14px;background:#F4F7FC;color:#1F2937;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);font-family:inherit}#mwBox .asg-head button{border:0;background:#e5e7eb;border-radius:50%;width:34px;height:34px;cursor:pointer}' +
       '.mw-top{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.mw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
       '.mw-sec{background:#fff;border-radius:12px;padding:10px 14px;border-left:5px solid #2563EB;box-shadow:0 1px 3px rgba(0,0,0,.06)}.mw-sec h4{margin:2px 0 6px;font-size:15.5px}' +
