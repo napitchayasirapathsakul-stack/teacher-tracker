@@ -1,7 +1,7 @@
 /* cbk.js — 💻 สอนด้วย Chromebook ผ่าน Google Classroom · โรงเรียนวัดแสนเกษม (v1 · 14 ธ.ค. 2569)
  * ข้อมูล: Apps Script "Chromebook ป.5" (ไฟล์ชีต Chromebook ป.5 วัดแสนเกษม)
  * ของฉัน: ครูเห็นวัน/คาบที่ฝ่ายวิชาการกำหนด (แก้ไม่ได้) · ส่งแผนก่อนสอน · ส่งหลักฐานหลังสอน (ภาพครบ 5 ภาพ)
- * ติดตาม: ทุกคนเห็นสถานะ ยังไม่ส่ง / ส่งแผนแล้ว / ส่งหลักฐานครบ · ดาวน์โหลดแผน A4 1 หน้า (TH Sarabun New)
+ * ติดตาม: ทุกคนเห็นสถานะ ยังไม่ส่ง / ส่งแผนแล้ว / ส่งหลักฐานครบ · ดาวน์โหลดแผน A4 (TH Sarabun New) + หน้าแนบท้ายภาพ/ใบงาน
  * แอดมิน (รหัสผู้บริหารเดิมของแอป): เพิ่ม/แก้/ลบ ครู ชั้น วัน คาบ */
 (function () {
   var API = ''; // เว็บแอป Apps Script "Chromebook ป.5" (ใส่หลังติดตั้ง)
@@ -10,7 +10,7 @@
   var DIR = ['นางสาวกาญจนา ทับทิมศรี', 'ผู้อำนวยการโรงเรียนวัดแสนเกษม'];
   var PT = { 1: '08.30–09.30', 2: '09.30–10.30', 3: '10.30–11.30', 4: '12.30–13.30', 5: '13.30–14.30', 6: '14.30–15.30' };
   var TEA = ['นางเกษร จันทะเวช', 'นางสาวอรณิชา อินต๊ะสอน', 'นายภูวนาท สีราชเลา', 'นายวรปรัชญ์ วัฒนศิลป์', 'นายวีรพล สุขดิบ', 'นายมงคลพิพัฒน์ ปิ่นแก้ว', 'นางสาวทัศนา นพพลกรัง', 'นายธันวา ทับอินทร์', 'นายเจษฎากรณ์ ขะพินิจ', 'นางสาวศิญาภัสร์ บวรรังสีพัชร์', 'นางสุภาพร พิลึก', 'นางจุฑามาศ อาจวิชิต', 'นางสาววรีรัตน์ มลิวัลย์', 'นางสาวนันทนา กรินตา', 'นางสาวนาตยา พุ่มทอง'];
-  var LIM = { u: 120, l: 300, o: 400, ac: 600, m: 300, r: 400 };
+  var LIM = { u: 200, l: 300, o: 2000, ac: 5000, m: 2000, r: 2000 }; // แผนยาวได้ (รองฯ 14 ธ.ค. 69) ไม่บีบให้เหลือ 1 หน้า
   var DN = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], DS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
   var MS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   var MF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -71,12 +71,13 @@
     '#cbToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:230;background:#1F2A44;color:#fff;border-radius:14px;padding:10px 16px;font-family:Sarabun,sans-serif;font-weight:700;display:none;max-width:90vw;text-align:center}' +
     '@font-face{font-family:"TH Sarabun New";src:local("TH Sarabun New"),url(' + FONT + 'THSarabunNew-webfont.woff) format("woff");font-weight:400}@font-face{font-family:"TH Sarabun New";src:local("TH Sarabun New Bold"),url(' + FONT + 'THSarabunNew_bold-webfont.woff) format("woff");font-weight:700}' +
     '#cbPrint{position:fixed;left:-9999px;top:0;width:190mm;background:#fff;color:#000}' +
-    '#cbPrint .doc{width:190mm;font-family:"TH Sarabun New","TH SarabunPSK",sans-serif;font-size:15pt;line-height:1.12;color:#000}' +
-    '#cbPrint .hd{display:flex;align-items:center;gap:3mm;border-bottom:.5mm solid #000;padding-bottom:1.5mm}#cbPrint .hd img{width:15mm;height:15mm;object-fit:contain}#cbPrint .hd div{flex:1;text-align:center}#cbPrint .hd b{display:block;font-size:1.18em;white-space:nowrap}#cbPrint .hd span{display:block}' +
+    '#cbPrint .doc{width:190mm;font-family:"TH Sarabun New","TH SarabunPSK",sans-serif;font-size:16pt;line-height:1.12;color:#000}' +
+    '#cbPrint .hd{display:flex;align-items:center;gap:3mm;border-bottom:.5mm solid #000;padding-bottom:1.5mm}#cbPrint .hd img{width:15mm;height:15mm;object-fit:contain}#cbPrint .hd div{flex:1;text-align:center}#cbPrint .hd b{display:block;font-size:1.02em}#cbPrint .hd span{display:block}' +
     '#cbPrint table{width:100%;border-collapse:collapse;margin-top:1.5mm;table-layout:fixed}#cbPrint td{border:.25mm solid #000;padding:.6mm 1.5mm .2mm;line-height:1.2;vertical-align:top;overflow-wrap:anywhere}#cbPrint td b{font-weight:700}' +
     '#cbPrint h4{font-size:1em;margin:1.6mm 0 .3mm;font-weight:700}#cbPrint p{margin:0 0 0 5mm;white-space:pre-wrap;overflow-wrap:anywhere}' +
-    '#cbPrint .im{display:flex;flex-wrap:wrap;justify-content:center;gap:2mm;margin-top:1mm}#cbPrint .im div{width:61mm;height:var(--ih,40mm);border:.25mm solid #999;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#888}#cbPrint .im img{width:100%;height:100%;object-fit:cover}#cbPrint .im .wk{position:relative;background:#fff}#cbPrint .im .wk img{object-fit:contain}#cbPrint .im .wk em{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.9);font-style:normal;font-weight:700;text-align:center;font-size:.85em;padding:.3mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '#cbPrint .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:1mm;margin-top:6mm;text-align:center;line-height:1.3;font-size:.92em}#cbPrint .sg div{white-space:nowrap}' +
+    '#cbPrint h4{break-after:avoid}#cbPrint .sg{break-inside:avoid}#cbPrint .ax{break-before:page;page-break-before:always;font-size:15pt;padding-top:3mm}#cbPrint .axh{text-align:center;border-bottom:.5mm solid #000;padding-bottom:1.5mm;margin-bottom:2mm}#cbPrint .axh b{display:block;font-size:1.15em}' +
+    '#cbPrint .ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm}#cbPrint .ag figure{margin:0;min-width:0}#cbPrint .ag figure div{height:var(--ah,74mm);border:.25mm solid #999;overflow:hidden;background:#fff}#cbPrint .ag img{width:100%;height:100%;object-fit:cover;display:block}#cbPrint .ag .ct img{object-fit:contain}#cbPrint .ag figcaption{text-align:center;font-size:.9em;margin-top:.5mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#cbPrint .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:1mm;margin-top:6mm;text-align:center;line-height:1.3;font-size:.84em}#cbPrint .sg div{white-space:nowrap;min-width:0}' +
     '@media print{@page{size:A4;margin:10mm}html,body{background:#fff!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important}body.cbprinting>*:not(#cbPrint){display:none!important}body.cbprinting #cbPrint{position:static!important;left:auto!important}}';
 
   function ensure() {
@@ -130,7 +131,7 @@
         '<button class="btn' + (x.pa ? ' o' : '') + '" data-k="plan:' + x.id + '">📝 ' + (x.pa ? 'ดู/แก้แผน' : 'กรอกแผนก่อนสอน') + '</button></div></div>' +
         '<div class="step' + (s === 2 ? ' ok' : '') + '"><span class="n">' + (s === 2 ? '✓' : '2') + '</span><div class="b"><b>ส่งหลักฐานหลังสอน</b><small>' + (s === 2 ? 'ส่งแล้ว ' + dTh(x.ea.slice(0, 10)) + ' · ภาพ 5 ภาพ + ใบงาน' + ((x.dc || []).length ? ' + เอกสาร ' + x.dc.length + ' ไฟล์' : '') : 'ผลที่เกิดกับนักเรียน + ภาพกิจกรรม/ผลงาน 5 ภาพ + ใบงาน 1 ไฟล์ · ภายใน ' + dTh(due)) + '</small>' +
         '<button class="btn g" data-k="ev:' + x.id + '"' + (x.pa ? '' : ' disabled') + '>📸 ' + (s === 2 ? 'ดู/แก้หลักฐาน' : 'ส่งหลักฐาน') + '</button>' + (x.pa ? '' : '<small>ส่งแผนก่อน จึงส่งหลักฐานได้</small>') + '</div></div>' +
-        '<div class="step' + (s === 2 ? ' ok' : '') + '"><span class="n">' + (s === 2 ? '✓' : '3') + '</span><div class="b"><b>ดาวน์โหลดแผน A4</b><small>แผน 1 หน้า พร้อมภาพกิจกรรม/ผลงาน ใบงาน และช่องลงนาม</small>' +
+        '<div class="step' + (s === 2 ? ' ok' : '') + '"><span class="n">' + (s === 2 ? '✓' : '3') + '</span><div class="b"><b>ดาวน์โหลดแผน A4</b><small>แผนพร้อมช่องลงนาม + หน้าแนบท้าย ภาพกิจกรรม/ผลงาน และใบงาน</small>' +
         '<button class="btn pk" data-k="pdf:' + x.id + '"' + (x.pa ? '' : ' disabled') + '>⬇️ ดาวน์โหลดแผน</button></div></div></div>';
     }).join('') + '<div class="note">ไม่ใช่ชื่อของฉัน? <a href="#" data-k="chg" style="color:#4F46E5;font-weight:700">เปลี่ยนชื่อ</a></div>';
   }
@@ -325,7 +326,7 @@
     });
   }
 
-  // ---------- แผน A4 1 หน้า ----------
+  // ---------- แผน A4 (ยาวกี่หน้าก็ได้) + หน้าแนบท้าย ภาพ/ใบงาน ----------
   function docHtml(x) {
     var ims = x.im.slice(0, 5), wk = (x.wk || [])[0], dcs = (x.dc || []).slice(0, 3);
     var cell = function (l, v) { return '<td><b>' + l + '</b> ' + esc(v) + '</td>'; };
@@ -334,18 +335,21 @@
       '<tr><td colspan="2"><b>ชื่อหน่วยการเรียนรู้</b> ' + esc(x.u) + '</td></tr><tr><td colspan="2"><b>ลิงก์ห้อง Google Classroom</b> ' + esc(x.l) + '</td></tr></table>' +
       '<h4>1. จุดประสงค์การเรียนรู้</h4><p>' + esc(x.o) + '</p><h4>2. กิจกรรมการเรียนรู้โดยย่อ</h4><p>' + esc(x.ac) + '</p><h4>3. การวัดและประเมินผล</h4><p>' + esc(x.m) + '</p>' +
       '<h4>4. ผลที่เกิดกับนักเรียน</h4><p>' + (x.r ? esc(x.r) : '……………………………………………………………………………………') + '</p>' +
-      '<h4>5. ภาพกิจกรรม/ผลงานนักเรียน และใบงาน</h4><div class="im">' + [0, 1, 2, 3, 4].map(function (i) { return '<div>' + (ims[i] ? '<img src="' + img(ims[i], 900) + '" alt="">' : 'ภาพที่ ' + (i + 1)) + '</div>'; }).join('') +
-      '<div class="wk">' + (wk ? '<img src="' + img(wk.id, 900) + '" alt="">' : '') + '<em>ใบงาน' + (wk && wk.n ? ': ' + esc(wk.n.replace(/\.[^.]+$/, '')) : '') + '</em></div></div>' +
-      '<h4>6. เอกสารที่เกี่ยวข้อง</h4><p>' + (dcs.length ? dcs.map(function (f, i) { return (i + 1) + ') ' + esc(f.n); }).join('   ') : '-') + '</p>' +
-      '<div class="sg">' + [[x.t, 'ครูผู้สอน'], DEP, DIR].map(function (p) { return '<div>ลงชื่อ ....................................<br>(' + esc(p[0]) + ')<br>' + esc(p[1]).replace(' ฝ่าย', '<br>ฝ่าย') + '</div>'; }).join('') + '</div></div>';
+      '<h4>5. หลักฐานประกอบ (แนบท้ายแผน)</h4><p>' + (ims.length ? 'ภาพกิจกรรม/ผลงานนักเรียน ' + ims.length + ' ภาพ · ใบงาน ' + (wk ? 1 : 0) + ' ไฟล์' + (dcs.length ? ' · เอกสารที่เกี่ยวข้อง ' + dcs.length + ' ไฟล์' : '') : 'รอส่งหลักฐานหลังสอน') + '</p>' +
+      '<div class="sg">' + [[x.t, 'ครูผู้สอน'], DEP, DIR].map(function (p) { return '<div>ลงชื่อ ....................................<br>(' + esc(p[0]) + ')<br>' + esc(p[1]).replace(' ฝ่าย', '<br>ฝ่าย') + '</div>'; }).join('') + '</div></div>' + annex(x, ims, wk, dcs);
+  }
+  function annex(x, ims, wk, dcs) {
+    if (!ims.length && !wk) return '';
+    var box = function (id, cap, ct) { return '<figure><div' + (ct ? ' class="ct"' : '') + '>' + (id ? '<img src="' + img(id, 1200) + '" alt="">' : '') + '</div><figcaption>' + cap + '</figcaption></figure>'; };
+    return '<div class="doc ax"><div class="axh"><b>เอกสารแนบท้ายแผน · หลักฐานการจัดการเรียนรู้ด้วย Chromebook</b><span>' + esc(x.t) + ' · ' + esc(x.sj) + ' · ' + esc(x.c) + ' · ' + dTh(x.d) + ' คาบ ' + esc(x.p) + '</span></div>' +
+      '<div class="ag">' + ims.map(function (id, i) { return box(id, 'ภาพกิจกรรม/ผลงานนักเรียนที่ ' + (i + 1)); }).join('') + (wk ? box(wk.id, 'ใบงาน: ' + esc(wk.n.replace(/\.[^.]+$/, '')), 1) : '') + '</div>' +
+      (dcs.length ? '<h4>เอกสารที่เกี่ยวข้อง</h4>' + dcs.map(function (f, i) { return '<p>' + (i + 1) + ') ' + esc(f.n) + ' — https://drive.google.com/file/d/' + esc(f.id) + '</p>'; }).join('') : '') + '</div>';
   }
   function fit(pr) {
-    var max = 275 * 96 / 25.4, d = pr.querySelector('.doc'), fs = 16, ih = 54;
-    d.style.fontSize = fs + 'pt'; pr.style.setProperty('--ih', ih + 'mm');
-    for (var n = 0; n < 30 && d.scrollHeight > max; n++) {
-      if (ih > 40) ih -= 2; else if (fs > 13) fs -= 0.5; else if (ih > 28) ih -= 2; else if (fs > 11) fs -= 0.5; else break;
-      d.style.fontSize = fs + 'pt'; pr.style.setProperty('--ih', ih + 'mm');
-    }
+    var max = 275 * 96 / 25.4, n;
+    var ax = pr.querySelector('.ax'), ah = 74; if (!ax) return;
+    ax.style.setProperty('--ah', ah + 'mm');
+    for (n = 0; n < 20 && ax.scrollHeight > max && ah > 40; n++) { ah -= 3; ax.style.setProperty('--ah', ah + 'mm'); }
   }
   function pdf(x) {
     if (!x || !x.pa) return toast('ยังไม่ได้ส่งแผน');
