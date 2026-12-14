@@ -65,6 +65,8 @@
     '#cbSheet .pn{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;overflow-x:hidden;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}' +
     '#cbSheet h3{margin:0 0 4px;font-size:18px}#cbSheet .hd{display:flex;align-items:center;gap:8px}#cbSheet .hd h3{flex:1;min-width:0}#cbSheet .hd button{border:0;background:#F1F5F9;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;color:#1F2A44}' +
     '#cbSheet label{display:block;font-weight:800;font-size:14.5px;margin:12px 0 4px}#cbSheet label small{font-weight:600;color:#64748B}#cbSheet .cnt{text-align:right;font-size:12px;color:#64748B}#cbSheet .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+    '#cbBox .hero .btn.o{background:rgba(255,255,255,.95);border:0;color:#4338CA;margin-top:10px}#cbBox .lkc b{display:block;font-size:15.5px}#cbBox .lkc small{display:block;color:#56617A;font-size:13px;margin-top:2px}' +
+    '#cbSheet .note{font-size:13px;color:#56617A;margin-top:8px;line-height:1.5}#cbSheet .og{font-weight:800;font-size:14.5px;color:#3730A3;margin:12px 0 2px}#cbSheet .op{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;text-align:left;border:2px solid #E0E7FF;background:#fff;border-radius:14px;padding:9px 12px;margin-top:6px;font:inherit;color:#1F2A44;cursor:pointer}#cbSheet .op span{flex:1;min-width:0;font-size:14px;color:#56617A}#cbSheet .op i{font-style:normal;font-size:12.5px;font-weight:700;color:#15803D}#cbSheet .op i.by{color:#B91C1C}#cbSheet .op[disabled]{opacity:.55;cursor:default;background:#F8FAFC}#cbSheet .op.cur{opacity:1;border-color:#86EFAC;background:#F0FDF4}' +
     '#cbSheet .lock{background:#F1F5F9;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.6;margin-top:6px}#cbSheet .msg{color:#B91C1C;font-weight:700;margin-top:10px;min-height:20px}' +
     '#cbSheet .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}#cbSheet .ph button{position:relative;aspect-ratio:4/3;border:2px dashed #C7D2FE;border-radius:12px;background:#F8FAFF center/cover no-repeat;font:inherit;font-size:13px;font-weight:700;color:#6366F1;cursor:pointer;padding:0}#cbSheet .ph button.on{border-style:solid;border-color:#10B981}#cbSheet .ph button i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(15,23,42,.65);color:#fff;font-style:normal;font-size:13px;line-height:22px}' +
     '#cbSheet .fl .fi{display:flex;align-items:center;gap:8px;background:#F8FAFF;border:1.5px solid #C7D2FE;border-radius:12px;padding:8px 10px;margin-top:6px}#cbSheet .fl .fi b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cbSheet .fl .fi button{border:0;background:#E2E8F0;border-radius:50%;width:28px;height:28px;cursor:pointer;color:#1F2A44;flex:none}#cbSheet .fl .add{width:100%;margin-top:6px;border:2px dashed #C7D2FE;background:#F8FAFF;border-radius:12px;padding:10px;font:inherit;font-weight:700;color:#4F46E5;cursor:pointer}#cbSheet .kv{font-size:14px;line-height:1.65}#cbSheet .kv b{color:#334155}#cbSheet .kv p{margin:6px 0}#cbSheet .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#cbSheet .thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#EEF2FF}' +
@@ -101,7 +103,7 @@
   function take(j) {
     S.loading = false;
     if (!j || !j.ok) { S.err = (j && j.err) || 'โหลดข้อมูลไม่สำเร็จ'; return render(); }
-    S.list = j.list || []; S.adm = !!j.adm; S.err = '';
+    S.list = j.list || []; S.adm = !!j.adm; S.lock = !!j.lock; S.err = '';
     if (S.first) { S.first = false; if (me() && !mine().length) S.tab = 'all'; }
     render();
   }
@@ -124,8 +126,9 @@
     if (!L.length) return '<div class="card">ยังไม่มีคาบ Chromebook ของ <b>' + esc(m) + '</b><div class="note">ฝ่ายวิชาการจะกำหนดวันและคาบให้ ดูภาพรวมได้ที่แท็บ 📋 ติดตาม</div></div>' + pick;
     return L.map(function (x) {
       var s = st(x), due = monEnd(x.d), late = !x.pa && today() >= x.d;
-      return '<div class="hero"><small>🔒 วันสอนของฉัน (ฝ่ายวิชาการกำหนด)</small><div class="d">' + dTh(x.d, 1) + '</div><div class="p">คาบ ' + esc(x.p) + ' (' + (PT[x.p] || '') + ' น.) · ' + esc(x.c) + ' · ' + esc(x.sj) + '</div>' +
-        (x.nt ? '<div class="p" style="font-weight:600;font-size:14px;opacity:.95">' + esc(x.nt) + '</div>' : '') + '<span class="lk">สถานะ: ' + STN[s] + '</span></div>' +
+      return '<div class="hero"><small>' + (S.lock ? '🔒 วันสอนของฉัน (ฝ่ายวิชาการล็อกแล้ว)' : '📅 วันสอนของฉัน · เปลี่ยนได้จนกว่าฝ่ายวิชาการจะล็อก') + '</small><div class="d">' + dTh(x.d, 1) + '</div><div class="p">คาบ ' + esc(x.p) + ' (' + (PT[x.p] || '') + ' น.) · ' + esc(x.c) + ' · ' + esc(x.sj) + '</div>' +
+        (x.nt ? '<div class="p" style="font-weight:600;font-size:14px;opacity:.95">' + esc(x.nt) + '</div>' : '') + '<span class="lk">สถานะ: ' + STN[s] + '</span>' +
+        (!S.lock && !x.ea ? '<button class="btn o" data-k="chd:' + x.id + '">🔄 เปลี่ยนวัน/คาบ</button>' : '') + '</div>' +
         '<div class="card">' +
         '<div class="step' + (x.pa ? ' ok' : '') + '"><span class="n">' + (x.pa ? '✓' : '1') + '</span><div class="b"><b>ส่งแผนก่อนสอน</b><small>' + (x.pa ? 'ส่งแล้ว ' + dTh(x.pa.slice(0, 10)) + ' · หน่วย ' + esc(x.u) : (late ? '⚠️ เลยวันสอนแล้ว รีบส่งนะคะ' : 'ส่งก่อน ' + dTh(x.d))) + '</small>' +
         '<button class="btn' + (x.pa ? ' o' : '') + '" data-k="plan:' + x.id + '">📝 ' + (x.pa ? 'ดู/แก้แผน' : 'กรอกแผนก่อนสอน') + '</button></div></div>' +
@@ -138,7 +141,10 @@
   function allHtml() {
     var c = [0, 0, 0]; S.list.forEach(function (x) { c[st(x)]++; });
     var h = '<div class="sum"><div class="n"><b>' + c[0] + '</b><small>ยังไม่ส่ง</small></div><div class="p"><b>' + c[1] + '</b><small>ส่งแผนแล้ว</small></div><div class="c"><b>' + c[2] + '</b><small>ส่งหลักฐานครบ</small></div></div>';
-    if (S.adm) h += '<button class="btn" data-k="slot:">➕ เพิ่มครู / กำหนดวันและคาบ</button>';
+    if (S.adm) h += '<button class="btn" data-k="slot:">➕ เพิ่มครู / กำหนดวันและคาบ</button>' +
+      '<div class="card lkc"><b>' + (S.lock ? '🔒 ล็อกตารางแล้ว' : '🔓 ครูยังเปลี่ยนวัน/คาบเองได้') + '</b><small>' + (S.lock ? 'ครูเปลี่ยนวันเองไม่ได้ (แอดมินยังแก้ได้)' : 'ครูเลือกได้เฉพาะคาบ ป.5 ในตารางสอนของตัวเอง และไม่ชนกับคนอื่น') + '</small>' +
+      '<button class="btn ' + (S.lock ? 'o' : 'g') + '" data-k="lock:' + (S.lock ? '0' : '1') + '">' + (S.lock ? '🔓 ปลดล็อกให้ครูเปลี่ยนวัน' : '🔒 ล็อกตาราง (ยืนยันวันสอน)') + '</button></div>';
+    else if (S.lock) h += '<div class="note">🔒 ฝ่ายวิชาการล็อกตารางแล้ว</div>';
     if (!S.list.length && !S.loading) h += '<div class="card">ยังไม่มีกำหนดการ</div>';
     h += S.list.map(function (x) {
       var s = st(x), p = x.d.split('-').map(Number);
@@ -220,6 +226,24 @@
     if (S.adm) h += '<button class="btn o" data-k="slot:' + x.id + '">✏️ แก้ครู/วัน/คาบ</button>';
     sheet(h);
   }
+  // ครูเปลี่ยนวัน/คาบเอง: ตัวเลือกมาจากคาบ ป.5 ในตารางสอนของครู (ระบบตารางสอน)
+  function pickSheet(x) {
+    S.f = { k: 'pick', id: x.id };
+    sheet(head('🔄 เปลี่ยนวัน/คาบ') + lockInfo(x) + '<div class="note">เลือกได้เฉพาะคาบ ' + esc(x.c) + ' ในตารางสอนของครู ช่วง ม.ค. 2570 · คาบที่ครูท่านอื่นจองแล้วเลือกไม่ได้</div><div id="cbOpts"><div class="note" style="text-align:center;padding:14px">กำลังโหลดตัวเลือก…</div></div><div class="msg" id="cbMsg"></div>');
+    post({ a: 'opts', id: x.id }).then(function (j) {
+      var e = document.getElementById('cbOpts'); if (!e || !S.f || S.f.id !== x.id) return;
+      if (!j || !j.ok) { e.innerHTML = ''; return msg((j && j.err) || 'โหลดตัวเลือกไม่สำเร็จ'); }
+      var O = j.opts || [], last = '', h = '';
+      if (!O.length) h = '<div class="note">ไม่พบคาบ ' + esc(x.c) + ' ในตารางสอนของครู ติดต่อฝ่ายวิชาการ</div>';
+      O.forEach(function (o) {
+        if (o.d !== last) { h += '<div class="og">' + dTh(o.d, 1) + '</div>'; last = o.d; }
+        var cur = o.d === x.d && String(o.p) === String(x.p);
+        h += '<button class="op' + (cur ? ' cur' : '') + '" data-k="pk:' + o.d + '|' + o.p + '"' + (o.by || cur ? ' disabled' : '') + '><b>คาบ ' + esc(o.p) + '</b> <span>' + (PT[o.p] || '') + ' น. · ' + esc(o.sj) + '</span>' +
+          (cur ? '<i>✓ วันปัจจุบัน</i>' : o.by ? '<i class="by">' + esc(o.by) + ' จองแล้ว</i>' : '') + '</button>';
+      });
+      e.innerHTML = h;
+    }).catch(function () { var e = document.getElementById('cbOpts'); if (e) e.innerHTML = ''; msg('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+  }
   function slotForm(x) {
     x = x || { id: '', t: '', s: '', sj: '', c: 'ป.5', d: '', p: '', nt: '' };
     S.f = { k: 'slot', id: x.id };
@@ -255,6 +279,9 @@
     if (a === 'see') return seeSheet(byId(v));
     if (a === 'slot') return slotForm(v ? byId(v) : null);
     if (a === 'pdf') return pdf(byId(v));
+    if (a === 'chd') return pickSheet(byId(v));
+    if (a === 'pk') { var q3 = v.split('|'); if (confirm('เปลี่ยนเป็น ' + dTh(q3[0], 1) + ' คาบ ' + q3[1] + ' ?')) send({ a: 'pick', id: S.f.id, n: me(), d: q3[0], p: q3[1] }, 'เปลี่ยนวันสอนแล้ว'); return; }
+    if (a === 'lock') { if (confirm(v === '1' ? 'ล็อกตาราง? ครูจะเปลี่ยนวันเองไม่ได้' : 'ปลดล็อกให้ครูเปลี่ยนวันเองได้?')) lockSend(v === '1'); return; }
     if (a === 'phx') { ev.stopPropagation(); var q = v.split('.'); S.f[q[0]][+q[1]] = null; return drawPh(); }
     if (a === 'ph') { var fi = document.getElementById('cbFile'), q2 = v.split('.'); fi.setAttribute('data-i', v); fi.accept = GR[q2[0]].acc; fi.multiple = q2[0] !== 'wk' && !S.f[q2[0]][+q2[1]]; return fi.click(); }
     if (a === 'saveplan') return savePlan();
@@ -273,6 +300,10 @@
       if (!j || !j.ok) { if (b) b.forEach(function (x) { x.disabled = false; }); return msg((j && j.err) || 'บันทึกไม่สำเร็จ'); }
       take(j); sheet(''); toast('✅ ' + done);
     }).catch(function () { S.busy = false; if (b) b.forEach(function (x) { x.disabled = false; }); msg('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+  }
+  function lockSend(on) {
+    toast('กำลังบันทึก…');
+    post({ a: 'lock', on: on }).then(function (j) { if (!j || !j.ok) return toast((j && j.err) || 'บันทึกไม่สำเร็จ'); take(j); toast(on ? '🔒 ล็อกตารางแล้ว' : '🔓 ปลดล็อกแล้ว'); }).catch(function () { toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
   }
   function savePlan() {
     var o = { a: 'plan', id: S.f.id, n: me(), u: val('cbu'), l: val('cbl'), o: val('cbo'), ac: val('cbac'), m: val('cbm') };
