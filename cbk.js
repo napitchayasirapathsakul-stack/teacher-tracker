@@ -103,7 +103,7 @@
   function take(j) {
     S.loading = false;
     if (!j || !j.ok) { S.err = (j && j.err) || 'โหลดข้อมูลไม่สำเร็จ'; return render(); }
-    S.list = j.list || []; S.adm = !!j.adm; S.lock = !!j.lock; S.err = '';
+    S.list = j.list || []; S.adm = !!j.adm; S.lock = !!j.lock; S.err = ''; if (j.sync) S.sync = j.sync;
     if (S.first) { S.first = false; if (me() && !mine().length) S.tab = 'all'; }
     render();
   }
@@ -142,7 +142,8 @@
     var c = [0, 0, 0]; S.list.forEach(function (x) { c[st(x)]++; });
     var h = '<div class="sum"><div class="n"><b>' + c[0] + '</b><small>ยังไม่ส่ง</small></div><div class="p"><b>' + c[1] + '</b><small>ส่งแผนแล้ว</small></div><div class="c"><b>' + c[2] + '</b><small>ส่งหลักฐานครบ</small></div></div>';
     if (S.adm) h += '<button class="btn" data-k="slot:">➕ เพิ่มครู / กำหนดวันและคาบ</button>' +
-      '<div class="card lkc"><b>' + (S.lock ? '🔒 ล็อกตารางแล้ว' : '🔓 ครูยังเปลี่ยนวัน/คาบเองได้') + '</b><small>' + (S.lock ? 'ครูเปลี่ยนวันเองไม่ได้ (แอดมินยังแก้ได้)' : 'ครูเลือกได้เฉพาะคาบ ป.5 ในตารางสอนของตัวเอง และไม่ชนกับคนอื่น') + '</small>' +
+      '<div class="card lkc"><b>' + (S.lock ? '🔒 ล็อกตารางแล้ว' : '🔓 ครูยังเปลี่ยนวัน/คาบเองได้') + '</b><small>' + (S.lock ? 'ครูเปลี่ยนวันเองไม่ได้ (แอดมินยังแก้ได้) · ลงตารางรายวันให้ระบบสอนแทนรู้แล้ว' : 'ครูเลือกได้เฉพาะคาบ ป.5 ในตารางสอนของตัวเอง และไม่ชนกับคนอื่น') + '</small>' +
+      (S.sync ? '<small style="color:' + (S.sync.ok ? '#15803D' : '#B91C1C') + ';font-weight:700">📅 ' + esc(S.sync.msg) + (S.sync.errs && S.sync.errs.length ? ' · ' + esc(S.sync.errs.join(' / ')) : '') + '</small>' : '') +
       '<button class="btn ' + (S.lock ? 'o' : 'g') + '" data-k="lock:' + (S.lock ? '0' : '1') + '">' + (S.lock ? '🔓 ปลดล็อกให้ครูเปลี่ยนวัน' : '🔒 ล็อกตาราง (ยืนยันวันสอน)') + '</button></div>';
     else if (S.lock) h += '<div class="note">🔒 ฝ่ายวิชาการล็อกตารางแล้ว</div>';
     if (!S.list.length && !S.loading) h += '<div class="card">ยังไม่มีกำหนดการ</div>';
@@ -303,7 +304,7 @@
   }
   function lockSend(on) {
     toast('กำลังบันทึก…');
-    post({ a: 'lock', on: on }).then(function (j) { if (!j || !j.ok) return toast((j && j.err) || 'บันทึกไม่สำเร็จ'); take(j); toast(on ? '🔒 ล็อกตารางแล้ว' : '🔓 ปลดล็อกแล้ว'); }).catch(function () { toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+    post({ a: 'lock', on: on }).then(function (j) { if (!j || !j.ok) return toast((j && j.err) || 'บันทึกไม่สำเร็จ'); take(j); toast((on ? '🔒 ล็อกตารางแล้ว' : '🔓 ปลดล็อกแล้ว') + (j.sync ? ' · ' + j.sync.msg : '')); }).catch(function () { toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
   }
   function savePlan() {
     var o = { a: 'plan', id: S.f.id, n: me(), u: val('cbu'), l: val('cbl'), o: val('cbo'), ac: val('cbac'), m: val('cbm') };
