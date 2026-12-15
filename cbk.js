@@ -30,7 +30,7 @@
   function nm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
   function core(s) { return nm(s).replace(/^(ครู|นางสาว|นาง|นาย|น\.ส\.)\s*/, '').split(' ')[0]; }
   function same(a, b) { return !!nm(a) && core(a) === core(b); }
-  function me() { return lget('asg_me') || lget('push_nm') || ''; }
+  function me() { var c = lget('cb_me'); if (c) return c === '-' ? '' : c; return lget('asg_me') || lget('push_nm') || ''; } // cb_me = ชื่อที่เลือกในเมนูนี้ ('-' = ไม่ใช่ครูผู้สอน)
   function mine() { var m = me(); return m ? S.list.filter(function (x) { return same(m, x.t); }) : []; }
   function st(x) { return x.ea && x.im.length >= 5 && (x.wk || []).length ? 2 : x.pa ? 1 : 0; }
   var STN = ['ยังไม่ส่ง', 'ส่งแผนแล้ว', 'ส่งหลักฐานครบ'], STC = ['n', 'p', 'c'];
@@ -120,9 +120,9 @@
   }
   function meHtml() {
     var m = me(), L = mine();
-    var pick = '<div class="card"><b>เลือกชื่อของฉัน</b><div class="note" style="margin-top:2px">เลือกครั้งเดียว เครื่องนี้จะจำไว้</div><select id="cbMe" style="margin-top:8px"><option value="">— เลือกชื่อ —</option>' +
+    var pick = '<div class="card"><b>เลือกชื่อของฉัน</b><div class="note" style="margin-top:2px">เลือกครั้งเดียว เครื่องนี้จะจำไว้</div><select id="cbMe" style="margin-top:8px"><option value="">— เลือกชื่อ —</option><option value="-">ไม่ใช่ครูผู้สอน (ดูภาพรวม)</option>' +
       uniq(S.list.map(function (x) { return x.t; })).map(function (t) { return '<option value="' + esc(t) + '"' + (same(m, t) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>';
-    if (!m) return pick;
+    if (!m || S.picking) return pick;
     if (!L.length) return '<div class="card">ยังไม่มีคาบ Chromebook ของ <b>' + esc(m) + '</b><div class="note">ฝ่ายวิชาการจะกำหนดวันและคาบให้ ดูภาพรวมได้ที่แท็บ 📋 ติดตาม</div></div>' + pick;
     return L.map(function (x) {
       var s = st(x), due = monEnd(x.d), late = !x.pa && today() >= x.d;
@@ -262,7 +262,7 @@
   // ---------- เหตุการณ์ ----------
   function onChange(ev) {
     var t = ev.target;
-    if (t.id === 'cbMe') { if (t.value) { lset('asg_me', t.value); toast('บันทึกชื่อแล้ว'); } render(); }
+    if (t.id === 'cbMe') { if (t.value) { lset('cb_me', t.value); S.picking = false; if (t.value === '-') S.tab = 'all'; toast('บันทึกแล้ว'); } render(); }
     if (t.id === 'cbFile') addFiles(t.files, t.getAttribute('data-i')), t.value = '';
   }
   function onInput(ev) { var t = ev.target, c = sh && sh.querySelector('[data-c="' + t.id + '"]'); if (c) c.textContent = t.value.length + '/' + LIM[t.id.slice(2)]; }
@@ -273,7 +273,7 @@
     if (a === 'close') return close();
     if (a === 'reload') return load();
     if (a === 'tab') { S.tab = v; return render(); }
-    if (a === 'chg') { lset('asg_me', ''); try { localStorage.removeItem('asg_me'); } catch (e) {} return render(); }
+    if (a === 'chg') { S.picking = true; S.tab = 'me'; return render(); }
     if (a === 'shx') return sheet('');
     if (a === 'plan') return planForm(byId(v));
     if (a === 'ev') return evForm(byId(v));
