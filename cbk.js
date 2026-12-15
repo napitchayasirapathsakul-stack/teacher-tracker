@@ -67,6 +67,8 @@
     '#cbSheet label{display:block;font-weight:800;font-size:14.5px;margin:12px 0 4px}#cbSheet label small{font-weight:600;color:#64748B}#cbSheet .cnt{text-align:right;font-size:12px;color:#64748B}#cbSheet .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
     '#cbBox .hero .btn.o{background:rgba(255,255,255,.95);border:0;color:#4338CA;margin-top:10px}#cbBox .lkc b{display:block;font-size:15.5px}#cbBox .lkc small{display:block;color:#56617A;font-size:13px;margin-top:2px}' +
     '#cbBox .nms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#cbBox .nm{border:2px solid #E0E7FF;background:#fff;border-radius:14px;padding:9px 8px;font:inherit;color:#1F2A44;cursor:pointer;text-align:left;min-width:0}#cbBox .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cbBox .nm small{display:block;font-size:12px;color:#56617A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cbBox .nm.on{border-color:#6366F1;background:#EEF2FF}#cbBox .nm.nx{grid-column:1/-1;text-align:center;background:#F8FAFC}' +
+    '#cbSheet .op.sel{border-color:#6366F1;background:#EEF2FF;box-shadow:0 0 0 2px #6366F1 inset}#cbSheet #cbPickOk{position:sticky;bottom:0;z-index:2}#cbSheet .pko{background:#fff;box-shadow:0 -6px 12px rgba(40,60,120,.12);border-top:2px solid #E0E7FF;margin:10px -2px 0;padding:10px 2px 4px;text-align:center;font-size:15px;line-height:1.5}#cbSheet .pko b{font-size:17px;color:#3730A3}' +
+    '#cbBox .ann,#cbSheet .ann{background:linear-gradient(135deg,#FEF3C7,#FDE68A);color:#92400E;border:2px solid #F59E0B;border-radius:14px;padding:9px 12px;margin-top:10px;font-weight:800;font-size:15px;text-align:center}' +
     '#cbSheet .note{font-size:13px;color:#56617A;margin-top:8px;line-height:1.5}#cbSheet .og{font-weight:800;font-size:14.5px;color:#3730A3;margin:12px 0 2px}#cbSheet .op{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;text-align:left;border:2px solid #E0E7FF;background:#fff;border-radius:14px;padding:9px 12px;margin-top:6px;font:inherit;color:#1F2A44;cursor:pointer}#cbSheet .op span{flex:1;min-width:0;font-size:14px;color:#56617A}#cbSheet .op i{font-style:normal;font-size:12.5px;font-weight:700;color:#15803D}#cbSheet .op i.by{color:#B91C1C}#cbSheet .op[disabled]{opacity:.55;cursor:default;background:#F8FAFC}#cbSheet .op.cur{opacity:1;border-color:#86EFAC;background:#F0FDF4}' +
     '#cbSheet .lock{background:#F1F5F9;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.6;margin-top:6px}#cbSheet .msg{color:#B91C1C;font-weight:700;margin-top:10px;min-height:20px}' +
     '#cbSheet .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}#cbSheet .ph button{position:relative;aspect-ratio:4/3;border:2px dashed #C7D2FE;border-radius:12px;background:#F8FAFF center/cover no-repeat;font:inherit;font-size:13px;font-weight:700;color:#6366F1;cursor:pointer;padding:0}#cbSheet .ph button.on{border-style:solid;border-color:#10B981}#cbSheet .ph button i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(15,23,42,.65);color:#fff;font-style:normal;font-size:13px;line-height:22px}' +
@@ -116,9 +118,11 @@
       '<div class="seg"><button data-k="tab:me" class="' + (S.tab === 'me' ? 'on' : '') + '">👤 ของฉัน</button><button data-k="tab:all" class="' + (S.tab === 'all' ? 'on' : '') + '">📋 ติดตาม</button></div>';
     if (S.err) h += '<div class="err">' + esc(S.err) + '</div>';
     if (S.loading && !S.list.length) h += '<div class="card" style="text-align:center">กำลังโหลด…</div>';
-    else h += S.tab === 'me' ? meHtml() : allHtml();
+    else h += (S.tab === 'me' ? ann() + meHtml() : allHtml());
     box.innerHTML = h + '</div>';
   }
+  var DUE_TXT = '📢 เลือกวันสอนภายในวันที่ 25 ธ.ค. 2569 เท่านั้น';
+  function ann() { return S.lock ? '' : '<div class="ann">' + DUE_TXT + '</div>'; }
   function meHtml() {
     var m = me(), L = mine();
     var pick = '<div class="card"><b>แตะชื่อของฉัน</b><div class="note" style="margin-top:2px">เลือกครั้งเดียว เครื่องนี้จะจำไว้ · เปลี่ยนได้ที่ลิงก์ "เปลี่ยนชื่อ" ด้านล่าง</div><div class="nms">' +
@@ -232,7 +236,7 @@
   // ครูเปลี่ยนวัน/คาบเอง: ตัวเลือกมาจากคาบ ป.5 ในตารางสอนของครู (ระบบตารางสอน)
   function pickSheet(x) {
     S.f = { k: 'pick', id: x.id };
-    sheet(head('🔄 เปลี่ยนวัน/คาบ') + lockInfo(x) + '<div class="note">เลือกได้เฉพาะคาบ ' + esc(x.c) + ' ในตารางสอนของครู ช่วง ม.ค. 2570 · คาบที่ครูท่านอื่นจองแล้วเลือกไม่ได้</div><div id="cbOpts"><div class="note" style="text-align:center;padding:14px">กำลังโหลดตัวเลือก…</div></div><div class="msg" id="cbMsg"></div>');
+    sheet(head('🔄 เปลี่ยนวัน/คาบ') + '<div class="ann">' + DUE_TXT + '</div>' + lockInfo(x) + '<div class="note">เลือกได้เฉพาะคาบ ' + esc(x.c) + ' ในตารางสอนของครู ช่วง ม.ค. 2570 · คาบที่ครูท่านอื่นจองแล้วเลือกไม่ได้</div><div id="cbOpts"><div class="note" style="text-align:center;padding:14px">กำลังโหลดตัวเลือก…</div></div><div class="msg" id="cbMsg"></div><div id="cbPickOk"></div>');
     post({ a: 'opts', id: x.id }).then(function (j) {
       var e = document.getElementById('cbOpts'); if (!e || !S.f || S.f.id !== x.id) return;
       if (!j || !j.ok) { e.innerHTML = ''; return msg((j && j.err) || 'โหลดตัวเลือกไม่สำเร็จ'); }
@@ -284,7 +288,15 @@
     if (a === 'slot') return slotForm(v ? byId(v) : null);
     if (a === 'pdf') return pdf(byId(v));
     if (a === 'chd') return pickSheet(byId(v));
-    if (a === 'pk') { var q3 = v.split('|'); if (confirm('เปลี่ยนเป็น ' + dTh(q3[0], 1) + ' คาบ ' + q3[1] + ' ?')) send({ a: 'pick', id: S.f.id, n: me(), d: q3[0], p: q3[1] }, 'เปลี่ยนวันสอนแล้ว'); return; }
+    if (a === 'pk') { // แตะเลือกก่อน แล้วต้องกดยืนยันอีกครั้ง (กันกดผิด)
+      var q3 = v.split('|'); S.f.sel = v;
+      sh.querySelectorAll('.op').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-k') === 'pk:' + v); });
+      document.getElementById('cbPickOk').innerHTML = '<div class="pko"><div>เปลี่ยนวันสอนเป็น<br><b>' + dTh(q3[0], 1) + '</b><br>คาบ ' + esc(q3[1]) + ' (' + (PT[q3[1]] || '') + ' น.)</div>' +
+        '<button class="btn g" data-k="pkok">✅ ยืนยันเปลี่ยนวัน</button><button class="btn o" data-k="pkno">ยกเลิก</button></div>';
+      return;
+    }
+    if (a === 'pkno') { S.f.sel = ''; sh.querySelectorAll('.op').forEach(function (b) { b.classList.remove('sel'); }); document.getElementById('cbPickOk').innerHTML = ''; return; }
+    if (a === 'pkok') { var q4 = String(S.f.sel || '').split('|'); if (q4.length === 2) send({ a: 'pick', id: S.f.id, n: me(), d: q4[0], p: q4[1] }, 'เปลี่ยนวันสอนแล้ว'); return; }
     if (a === 'lock') { if (confirm(v === '1' ? 'ล็อกตาราง? ครูจะเปลี่ยนวันเองไม่ได้' : 'ปลดล็อกให้ครูเปลี่ยนวันเองได้?')) lockSend(v === '1'); return; }
     if (a === 'phx') { ev.stopPropagation(); var q = v.split('.'); S.f[q[0]][+q[1]] = null; return drawPh(); }
     if (a === 'ph') { var fi = document.getElementById('cbFile'), q2 = v.split('.'); fi.setAttribute('data-i', v); fi.accept = GR[q2[0]].acc; fi.multiple = q2[0] !== 'wk' && !S.f[q2[0]][+q2[1]]; return fi.click(); }

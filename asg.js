@@ -1102,7 +1102,7 @@
   function cbOpen() {
     if (window.SKCbk) return window.SKCbk.open();
     toast('กำลังเปิด Chromebook…');
-    var s = document.createElement('script'); s.src = 'cbk.js?v=6'; s.onload = function () { window.SKCbk.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'cbk.js?v=7'; s.onload = function () { window.SKCbk.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
   }
   document.addEventListener('click', function (ev) { var el = ev.target.closest && ev.target.closest('[data-cb-open]'); if (el) { ev.preventDefault(); cbOpen(); } });
   // ✨ ไอคอน 3 มิติ (Fluent Emoji · Microsoft, MIT) + ธีมสดใสหน้าแรก
