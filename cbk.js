@@ -69,6 +69,7 @@
     '#cbBox .nms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#cbBox .nm{border:2px solid #E0E7FF;background:#fff;border-radius:14px;padding:9px 8px;font:inherit;color:#1F2A44;cursor:pointer;text-align:left;min-width:0}#cbBox .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cbBox .nm small{display:block;font-size:12px;color:#56617A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cbBox .nm.on{border-color:#6366F1;background:#EEF2FF}#cbBox .nm.nx{grid-column:1/-1;text-align:center;background:#F8FAFC}' +
     '#cbSheet .op.sel{border-color:#6366F1;background:#EEF2FF;box-shadow:0 0 0 2px #6366F1 inset}#cbSheet #cbPickOk{position:sticky;bottom:0;z-index:2}#cbSheet .pko{background:#fff;box-shadow:0 -6px 12px rgba(40,60,120,.12);border-top:2px solid #E0E7FF;margin:10px -2px 0;padding:10px 2px 4px;text-align:center;font-size:15px;line-height:1.5}#cbSheet .pko b{font-size:17px;color:#3730A3}' +
     '#cbBox .ann,#cbSheet .ann{background:linear-gradient(135deg,#FEF3C7,#FDE68A);color:#92400E;border:2px solid #F59E0B;border-radius:14px;padding:9px 12px;margin-top:10px;font-weight:800;font-size:15px;text-align:center}' +
+    '#cbBox .whob{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;border:2px solid #C7D2FE;background:#fff;border-radius:14px;padding:9px 12px;font:inherit;color:#1F2A44;cursor:pointer;text-align:left}#cbBox .whob span{flex:none;font-weight:800;font-size:15px}#cbBox .whob select{flex:1;min-width:0;border:0;background:#EEF2FF;border-radius:10px;padding:8px 6px;font:inherit;font-weight:700;font-size:15px;color:#1F2A44}' +
     '#cbSheet .note{font-size:13px;color:#56617A;margin-top:8px;line-height:1.5}#cbSheet .og{font-weight:800;font-size:14.5px;color:#3730A3;margin:12px 0 2px}#cbSheet .op{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;text-align:left;border:2px solid #E0E7FF;background:#fff;border-radius:14px;padding:9px 12px;margin-top:6px;font:inherit;color:#1F2A44;cursor:pointer}#cbSheet .op span{flex:1;min-width:0;font-size:14px;color:#56617A}#cbSheet .op i{font-style:normal;font-size:12.5px;font-weight:700;color:#15803D}#cbSheet .op i.by{color:#B91C1C}#cbSheet .op[disabled]{opacity:.55;cursor:default;background:#F8FAFC}#cbSheet .op.cur{opacity:1;border-color:#86EFAC;background:#F0FDF4}' +
     '#cbSheet .lock{background:#F1F5F9;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.6;margin-top:6px}#cbSheet .msg{color:#B91C1C;font-weight:700;margin-top:10px;min-height:20px}' +
     '#cbSheet .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}#cbSheet .ph button{position:relative;aspect-ratio:4/3;border:2px dashed #C7D2FE;border-radius:12px;background:#F8FAFF center/cover no-repeat;font:inherit;font-size:13px;font-weight:700;color:#6366F1;cursor:pointer;padding:0}#cbSheet .ph button.on{border-style:solid;border-color:#10B981}#cbSheet .ph button i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(15,23,42,.65);color:#fff;font-style:normal;font-size:13px;line-height:22px}' +
@@ -107,7 +108,7 @@
     S.loading = false;
     if (!j || !j.ok) { S.err = (j && j.err) || 'โหลดข้อมูลไม่สำเร็จ'; return render(); }
     S.list = j.list || []; S.adm = !!j.adm; S.lock = !!j.lock; S.err = ''; if (j.sync) S.sync = j.sync;
-    if (S.first) { S.first = false; if (me() && !mine().length) S.tab = 'all'; }
+    if (S.first) { S.first = false; if ((me() && !mine().length) || (S.adm && !lget('cb_me'))) S.tab = 'all'; } // ผู้บริหารที่ยังไม่เลือกชื่อในเมนูนี้ → เปิดหน้าติดตาม
     render();
   }
 
@@ -123,6 +124,12 @@
   }
   var DUE_TXT = '📢 เลือกวันสอนภายในวันที่ 25 ธ.ค. 2569 เท่านั้น';
   function ann() { return S.lock ? '' : '<div class="ann">' + DUE_TXT + '</div>'; }
+  // ช่องเลือกชื่อด้านบน: สลับชื่อได้ทันที
+  function whoSel(m) {
+    return '<label class="whob"><span>👤 ชื่อ</span><select id="cbWho">' + (m ? '' : '<option value="">— เลือกชื่อ —</option>') +
+      S.list.map(function (x) { return '<option value="' + esc(x.t) + '"' + (same(m, x.t) ? ' selected' : '') + '>' + esc(x.s) + ' · ' + esc(x.sj) + '</option>'; }).join('') +
+      '<option value="-">ไม่ใช่ครูผู้สอน (ดูภาพรวม)</option></select></label>';
+  }
   function meHtml() {
     var m = me(), L = mine();
     var pick = '<div class="card"><b>แตะชื่อของฉัน</b><div class="note" style="margin-top:2px">เลือกครั้งเดียว เครื่องนี้จะจำไว้ · เปลี่ยนได้ที่ลิงก์ "เปลี่ยนชื่อ" ด้านล่าง</div><div class="nms">' +
@@ -130,7 +137,7 @@
       '<button class="nm nx" data-k="setme:-"><b>ไม่ใช่ครูผู้สอน</b><small>ผู้บริหาร/ดูภาพรวม</small></button></div></div>';
     if (!m || S.picking) return pick;
     if (!L.length) return '<div class="card">ยังไม่มีคาบ Chromebook ของ <b>' + esc(m) + '</b><div class="note">ฝ่ายวิชาการจะกำหนดวันและคาบให้ ดูภาพรวมได้ที่แท็บ 📋 ติดตาม</div></div>' + pick;
-    return L.map(function (x) {
+    return whoSel(m) + L.map(function (x) {
       var s = st(x), due = monEnd(x.d), late = !x.pa && today() >= x.d;
       return '<div class="hero"><small>' + (S.lock ? '🔒 วันสอนของฉัน (ฝ่ายวิชาการล็อกแล้ว)' : '📅 วันสอนของฉัน · เปลี่ยนได้จนกว่าฝ่ายวิชาการจะล็อก') + '</small><div class="d">' + dTh(x.d, 1) + '</div><div class="p">คาบ ' + esc(x.p) + ' (' + (PT[x.p] || '') + ' น.) · ' + esc(x.c) + ' · ' + esc(x.sj) + '</div>' +
         (x.nt ? '<div class="p" style="font-weight:600;font-size:14px;opacity:.95">' + esc(x.nt) + '</div>' : '') + '<span class="lk">สถานะ: ' + STN[s] + '</span>' +
@@ -142,7 +149,7 @@
         '<button class="btn g" data-k="ev:' + x.id + '"' + (x.pa ? '' : ' disabled') + '>📸 ' + (s === 2 ? 'ดู/แก้หลักฐาน' : 'ส่งหลักฐาน') + '</button>' + (x.pa ? '' : '<small>ส่งแผนก่อน จึงส่งหลักฐานได้</small>') + '</div></div>' +
         '<div class="step' + (s === 2 ? ' ok' : '') + '"><span class="n">' + (s === 2 ? '✓' : '3') + '</span><div class="b"><b>ดาวน์โหลดแผน A4</b><small>แผนพร้อมช่องลงนาม + หน้าแนบท้าย ภาพกิจกรรม/ผลงาน และใบงาน</small>' +
         '<button class="btn pk" data-k="pdf:' + x.id + '"' + (x.pa ? '' : ' disabled') + '>⬇️ ดาวน์โหลดแผน</button></div></div></div>';
-    }).join('') + '<div class="note">ไม่ใช่ชื่อของฉัน? <a href="#" data-k="chg" style="color:#4F46E5;font-weight:700">เปลี่ยนชื่อ</a></div>';
+    }).join('');
   }
   function allHtml() {
     var c = [0, 0, 0]; S.list.forEach(function (x) { c[st(x)]++; });
@@ -268,6 +275,7 @@
   // ---------- เหตุการณ์ ----------
   function onChange(ev) {
     var t = ev.target;
+    if (t.id === 'cbWho' && t.value) { lset('cb_me', t.value); S.picking = false; S.tab = t.value === '-' ? 'all' : 'me'; toast('เปลี่ยนชื่อแล้ว'); return render(); }
     if (t.id === 'cbMe') { if (t.value) { lset('cb_me', t.value); S.picking = false; if (t.value === '-') S.tab = 'all'; toast('บันทึกแล้ว'); } render(); }
     if (t.id === 'cbFile') addFiles(t.files, t.getAttribute('data-i')), t.value = '';
   }
