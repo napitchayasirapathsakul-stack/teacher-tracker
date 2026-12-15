@@ -66,6 +66,7 @@
     '#cbSheet h3{margin:0 0 4px;font-size:18px}#cbSheet .hd{display:flex;align-items:center;gap:8px}#cbSheet .hd h3{flex:1;min-width:0}#cbSheet .hd button{border:0;background:#F1F5F9;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;color:#1F2A44}' +
     '#cbSheet label{display:block;font-weight:800;font-size:14.5px;margin:12px 0 4px}#cbSheet label small{font-weight:600;color:#64748B}#cbSheet .cnt{text-align:right;font-size:12px;color:#64748B}#cbSheet .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
     '#cbBox .hero .btn.o{background:rgba(255,255,255,.95);border:0;color:#4338CA;margin-top:10px}#cbBox .lkc b{display:block;font-size:15.5px}#cbBox .lkc small{display:block;color:#56617A;font-size:13px;margin-top:2px}' +
+    '#cbBox .nms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#cbBox .nm{border:2px solid #E0E7FF;background:#fff;border-radius:14px;padding:9px 8px;font:inherit;color:#1F2A44;cursor:pointer;text-align:left;min-width:0}#cbBox .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cbBox .nm small{display:block;font-size:12px;color:#56617A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cbBox .nm.on{border-color:#6366F1;background:#EEF2FF}#cbBox .nm.nx{grid-column:1/-1;text-align:center;background:#F8FAFC}' +
     '#cbSheet .note{font-size:13px;color:#56617A;margin-top:8px;line-height:1.5}#cbSheet .og{font-weight:800;font-size:14.5px;color:#3730A3;margin:12px 0 2px}#cbSheet .op{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;text-align:left;border:2px solid #E0E7FF;background:#fff;border-radius:14px;padding:9px 12px;margin-top:6px;font:inherit;color:#1F2A44;cursor:pointer}#cbSheet .op span{flex:1;min-width:0;font-size:14px;color:#56617A}#cbSheet .op i{font-style:normal;font-size:12.5px;font-weight:700;color:#15803D}#cbSheet .op i.by{color:#B91C1C}#cbSheet .op[disabled]{opacity:.55;cursor:default;background:#F8FAFC}#cbSheet .op.cur{opacity:1;border-color:#86EFAC;background:#F0FDF4}' +
     '#cbSheet .lock{background:#F1F5F9;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.6;margin-top:6px}#cbSheet .msg{color:#B91C1C;font-weight:700;margin-top:10px;min-height:20px}' +
     '#cbSheet .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}#cbSheet .ph button{position:relative;aspect-ratio:4/3;border:2px dashed #C7D2FE;border-radius:12px;background:#F8FAFF center/cover no-repeat;font:inherit;font-size:13px;font-weight:700;color:#6366F1;cursor:pointer;padding:0}#cbSheet .ph button.on{border-style:solid;border-color:#10B981}#cbSheet .ph button i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(15,23,42,.65);color:#fff;font-style:normal;font-size:13px;line-height:22px}' +
@@ -120,8 +121,9 @@
   }
   function meHtml() {
     var m = me(), L = mine();
-    var pick = '<div class="card"><b>เลือกชื่อของฉัน</b><div class="note" style="margin-top:2px">เลือกครั้งเดียว เครื่องนี้จะจำไว้</div><select id="cbMe" style="margin-top:8px"><option value="">— เลือกชื่อ —</option><option value="-">ไม่ใช่ครูผู้สอน (ดูภาพรวม)</option>' +
-      uniq(S.list.map(function (x) { return x.t; })).map(function (t) { return '<option value="' + esc(t) + '"' + (same(m, t) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>';
+    var pick = '<div class="card"><b>แตะชื่อของฉัน</b><div class="note" style="margin-top:2px">เลือกครั้งเดียว เครื่องนี้จะจำไว้ · เปลี่ยนได้ที่ลิงก์ "เปลี่ยนชื่อ" ด้านล่าง</div><div class="nms">' +
+      S.list.map(function (x) { return '<button class="nm' + (same(m, x.t) ? ' on' : '') + '" data-k="setme:' + esc(x.t) + '"><b>' + esc(x.s) + '</b><small>' + esc(x.sj) + '</small></button>'; }).join('') +
+      '<button class="nm nx" data-k="setme:-"><b>ไม่ใช่ครูผู้สอน</b><small>ผู้บริหาร/ดูภาพรวม</small></button></div></div>';
     if (!m || S.picking) return pick;
     if (!L.length) return '<div class="card">ยังไม่มีคาบ Chromebook ของ <b>' + esc(m) + '</b><div class="note">ฝ่ายวิชาการจะกำหนดวันและคาบให้ ดูภาพรวมได้ที่แท็บ 📋 ติดตาม</div></div>' + pick;
     return L.map(function (x) {
@@ -273,6 +275,7 @@
     if (a === 'close') return close();
     if (a === 'reload') return load();
     if (a === 'tab') { S.tab = v; return render(); }
+    if (a === 'setme') { lset('cb_me', v); S.picking = false; S.tab = v === '-' ? 'all' : 'me'; toast('บันทึกแล้ว'); return render(); }
     if (a === 'chg') { S.picking = true; S.tab = 'me'; return render(); }
     if (a === 'shx') return sheet('');
     if (a === 'plan') return planForm(byId(v));
