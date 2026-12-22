@@ -155,6 +155,7 @@
     '#bdBox .doc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}#bdBox .doc th,#bdBox .doc td{border:1px solid #DDD3EA;padding:4px 5px;vertical-align:top;overflow-wrap:anywhere}#bdBox .doc th,#bdBox .doc td{color:#1F1A2E!important;background:#fff!important;position:static!important;text-align:left;white-space:normal}#bdBox .doc th{background:#F4EFFE!important;font-weight:800}' +
     '#bdBox .doc td.bn,#bdBox .doc th.bn{text-align:right;white-space:nowrap}#bdBox .doc tr.tt td{font-weight:800;background:#FFF8E6!important}#bdBox .doc .none{color:#7A6A88;font-size:12.5px;margin:2px 0 0 13px}' +
     '#bdBox .doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px;text-align:center;font-size:13px;line-height:1.9}' +
+    '#bdBox .doc .sig .dt{position:relative;display:inline-block}#bdBox .doc .sig .sg{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);height:52px;max-width:160px;object-fit:contain;pointer-events:none}' +
     '#bdBox .rtop{display:flex;gap:8px;align-items:center;margin-top:8px}#bdBox .rtop select{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid #E2D8EE;border-radius:12px;padding:9px 10px;background:#fff;color:#2B2440}' +
     '#bdBox .pdf{flex:none;border:0;background:linear-gradient(135deg,#E8578A,#C93D7C);color:#fff;border-radius:14px;padding:10px 14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}#bdBox .pdf img{width:24px;height:24px}' +
     '#bdSheet .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bdSheet textarea{font:inherit;font-size:16px;width:100%;border:1.5px solid #E2D8EE;border-radius:12px;padding:10px 12px;background:#fff;color:#2B2440;resize:vertical}' +
@@ -299,7 +300,9 @@
     h += '<div class="h3c">2. รายละเอียดรายรับ-รายจ่าย</div>' + (det || '<div class="none">ไม่มีรายการในเดือนนี้</div>') + (quiet.length && det ? '<div class="none" style="margin-top:6px">ไม่มีความเคลื่อนไหว: ' + esc(quiet.join(', ')) + '</div>' : '');
     var f = foodOf(mo), un = f.rows.filter(function (r) { return !r.pay; }).map(function (r) { return r.p.nk || r.p.n; }), sk = f.rows.filter(function (r) { return r.pay && !(r.pay.m > 0); }).map(function (r) { return r.p.nk || r.p.n; });
     h += '<div class="h3c">3. ค่าอาหารครูประจำเดือน</div><div style="margin-left:13px;line-height:1.7">จ่ายแล้ว ' + f.paid + ' จาก ' + f.n + ' คน รวม <b>' + money(f.tot) + '</b> บาท (เงินสด ' + money(f.cash) + ' · โอน ' + money(f.tr) + ')' + (un.length ? '<br>ยังไม่จ่าย: ' + esc(un.join(', ')) : '<br>จ่ายครบทุกคน') + (sk.length ? '<br>ไม่เก็บเดือนนี้: ' + esc(sk.join(', ')) : '') + '</div>';
-    h += '<div class="sig"><div>ลงชื่อ ....................................<br>(' + esc(S.fn || '....................................') + ')<br>ครูการเงิน ผู้รายงาน</div><div>ลงชื่อ ....................................<br>(นางสาวกาญจนา ทับทิมศรี)<br>ผู้อำนวยการสถานศึกษา โรงเรียนวัดแสนเกษม</div></div></div>';
+    if (can() && !S.sig) sigLoad();
+    var sg = S.sig || {}, dots = function (src) { return '<span class="dt">....................................' + (src ? '<img class="sg" src="' + src + '" alt="ลายเซ็น">' : '') + '</span>'; };
+    h += '<div class="sig"><div>ลงชื่อ ' + dots(sg.fin) + '<br>(' + esc(S.fn || '....................................') + ')<br>ครูการเงิน ผู้รายงาน</div><div>ลงชื่อ ' + dots(sg.dir) + '<br>(นางสาวกาญจนา ทับทิมศรี)<br>ผู้อำนวยการสถานศึกษา โรงเรียนวัดแสนเกษม</div></div></div>';
     h += '<div class="foot np">กด PDF แล้วเลือก <b>บันทึกเป็น PDF</b> · ถ้าเปิดจาก LINE ให้กด ⋯ เปิดใน Chrome/Safari ก่อน</div>';
     return h;
   }
@@ -451,9 +454,14 @@
     if (k === 'del') return del();
     if (k === 'login') return sheet(loginHtml(''));
     if (k === 'dologin') return doLogin();
-    if (k === 'logout') { lset('bud_pin', ''); S.role = ''; toast('ออกจากระบบแล้ว'); return load(); }
+    if (k === 'logout') { lset('bud_pin', ''); S.role = ''; S.sig = null; toast('ออกจากระบบแล้ว'); return load(); }
     if (k === 'set') return sheet(setHtml(''));
     if (k === 'saveset') return saveSet();
+  }
+  // ลายเซ็น: ขอจากสคริปต์เฉพาะตอนเข้าสู่ระบบแล้ว (รูปไม่อยู่ในไฟล์สาธารณะ)
+  function sigLoad() {
+    S.sig = { busy: 1 };
+    post({ a: 'sig' }).then(function (j) { S.sig = j && j.ok ? { fin: j.fin || '', dir: j.dir || '' } : {}; if (S.view === 'rep') render(); }).catch(function () { S.sig = {}; });
   }
   function pdf() {
     var t = document.title; document.title = 'รายงานการเงิน_' + mTh(S.rmon, 1).replace(' ', '_');
