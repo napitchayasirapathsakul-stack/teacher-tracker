@@ -35,7 +35,8 @@
   function ico(e, c) { var p = IC[e]; return p ? '<img class="' + (c || '') + '" src="' + I3D + encodeURI(p) + '" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\'' + e + '\'))">' : esc(e); }
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
   function toast(m) { var t = document.getElementById('bdToast'); if (!t) return; t.innerHTML = m; t.style.display = 'flex'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 3000); }
-  function cred() { var o = {}; var pw = sget('asg_pw'), pin = lget('bud_pin'); if (pw) o.pw = pw; if (pin) o.pin = pin; return o; }
+  function sset(k, v) { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} }
+  function cred() { var o = {}; var pw = sget('asg_pw') || sget('bud_pw'), pin = lget('bud_pin'); if (pw) o.pw = pw; if (pin) o.pin = pin; return o; }
   function post(o) {
     var c = cred(); for (var k in c) o[k] = c[k];
     return fetch(BUD, { method: 'POST', body: JSON.stringify(o) }).then(function (r) { return r.json(); });
@@ -155,7 +156,8 @@
     '#bdBox .doc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}#bdBox .doc th,#bdBox .doc td{border:1px solid #DDD3EA;padding:4px 5px;vertical-align:top;overflow-wrap:anywhere}#bdBox .doc th,#bdBox .doc td{color:#1F1A2E!important;background:#fff!important;position:static!important;text-align:left;white-space:normal}#bdBox .doc th{background:#F4EFFE!important;font-weight:800}' +
     '#bdBox .doc td.bn,#bdBox .doc th.bn{text-align:right;white-space:nowrap}#bdBox .doc tr.tt td{font-weight:800;background:#FFF8E6!important}#bdBox .doc .none{color:#7A6A88;font-size:12.5px;margin:2px 0 0 13px}' +
     '#bdBox .doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px;text-align:center;font-size:13px;line-height:1.9}' +
-    '#bdBox .doc .sig .dt{position:relative;display:inline-block}#bdBox .doc .sig .sg{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);height:52px;max-width:160px;object-fit:contain;pointer-events:none}' +
+    '#bdBox .doc .sig{margin-top:58px!important}#bdBox .doc .sig .dt{position:relative;display:inline-block}#bdBox .doc .sig .sg{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);object-fit:contain;object-position:center bottom;pointer-events:none}' +
+    '#bdBox .doc .sig .sf{width:112px;height:62px}#bdBox .doc .sig .sd{width:124px;height:42px}' +
     '#bdBox .rtop{display:flex;gap:8px;align-items:center;margin-top:8px}#bdBox .rtop select{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid #E2D8EE;border-radius:12px;padding:9px 10px;background:#fff;color:#2B2440}' +
     '#bdBox .pdf{flex:none;border:0;background:linear-gradient(135deg,#E8578A,#C93D7C);color:#fff;border-radius:14px;padding:10px 14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}#bdBox .pdf img{width:24px;height:24px}' +
     '#bdSheet .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bdSheet textarea{font:inherit;font-size:16px;width:100%;border:1.5px solid #E2D8EE;border-radius:12px;padding:10px 12px;background:#fff;color:#2B2440;resize:vertical}' +
@@ -187,6 +189,7 @@
     S.loading = false;
     if (!j || !j.ok) { S.err = (j && j.err) || 'โหลดข้อมูลไม่สำเร็จ'; return render(); }
     S.acc = j.acc || []; S.tx = j.tx || []; S.bank = j.bank || []; S.fm = j.fm || []; S.fp = j.fp || [];
+    if ((j.role || '') !== S.role) S.sig = null; // สิทธิ์เปลี่ยน → ขอลายเซ็นใหม่
     S.role = j.role || ''; S.me = j.me || ''; S.pin = j.pin || ''; S.fn = j.fn || '';
     if (!S.role && lget('bud_pin') && !sget('asg_pw')) lset('bud_pin', ''); // รหัสถูกเปลี่ยน
     S.upd = S.tx.reduce(function (m, t) { return t.at > m ? t.at : m; }, '');
@@ -301,15 +304,15 @@
     var f = foodOf(mo), un = f.rows.filter(function (r) { return !r.pay; }).map(function (r) { return r.p.nk || r.p.n; }), sk = f.rows.filter(function (r) { return r.pay && !(r.pay.m > 0); }).map(function (r) { return r.p.nk || r.p.n; });
     h += '<div class="h3c">3. ค่าอาหารครูประจำเดือน</div><div style="margin-left:13px;line-height:1.7">จ่ายแล้ว ' + f.paid + ' จาก ' + f.n + ' คน รวม <b>' + money(f.tot) + '</b> บาท (เงินสด ' + money(f.cash) + ' · โอน ' + money(f.tr) + ')' + (un.length ? '<br>ยังไม่จ่าย: ' + esc(un.join(', ')) : '<br>จ่ายครบทุกคน') + (sk.length ? '<br>ไม่เก็บเดือนนี้: ' + esc(sk.join(', ')) : '') + '</div>';
     if (can() && !S.sig) sigLoad();
-    var sg = S.sig || {}, dots = function (src) { return '<span class="dt">....................................' + (src ? '<img class="sg" src="' + src + '" alt="ลายเซ็น">' : '') + '</span>'; };
-    h += '<div class="sig"><div>ลงชื่อ ' + dots(sg.fin) + '<br>(' + esc(S.fn || '....................................') + ')<br>ครูการเงิน ผู้รายงาน</div><div>ลงชื่อ ' + dots(sg.dir) + '<br>(นางสาวกาญจนา ทับทิมศรี)<br>ผู้อำนวยการสถานศึกษา โรงเรียนวัดแสนเกษม</div></div></div>';
+    var sg = S.sig || {}, dots = function (src, c) { return '<span class="dt">....................................' + (src ? '<img class="sg ' + c + '" src="' + src + '" alt="ลายเซ็น">' : '') + '</span>'; };
+    h += '<div class="sig"><div>ลงชื่อ ' + dots(sg.fin, 'sf') + '<br>(' + esc(S.fn || '....................................') + ')<br>ครูการเงิน ผู้รายงาน</div><div>ลงชื่อ ' + dots(sg.dir, 'sd') + '<br>(นางสาวกาญจนา ทับทิมศรี)<br>ผู้อำนวยการสถานศึกษา โรงเรียนวัดแสนเกษม</div></div></div>';
     h += '<div class="foot np">กด PDF แล้วเลือก <b>บันทึกเป็น PDF</b> · ถ้าเปิดจาก LINE ให้กด ⋯ เปิดใน Chrome/Safari ก่อน</div>';
     return h;
   }
   function foot() {
     var h = '<div class="foot">';
-    if (can()) h += '🔓 ' + esc(S.me) + ' · <button class="lnk" data-k="set">⚙️ ตั้งยอดยกมา' + (S.role === 'adm' ? '/ครูการเงิน' : '') + '</button>' + (S.role === 'fin' ? ' · <button class="lnk" data-k="logout">ออกจากระบบ</button>' : '');
-    else h += 'ครูทุกคนดูยอดได้ · <button class="lnk" data-k="login">🔐 ครูการเงิน เข้าสู่ระบบ</button>';
+    if (can()) h += '🔓 ' + esc(S.me) + ' · <button class="lnk" data-k="set">⚙️ ตั้งยอดยกมา' + (S.role === 'adm' ? '/ครูการเงิน' : '/เปลี่ยนรหัส') + '</button>' + (S.role === 'fin' || sget('bud_pw') ? ' · <button class="lnk" data-k="logout">ออกจากระบบ</button>' : '');
+    else h += 'ครูทุกคนดูยอดได้ · <button class="lnk" data-k="login">🔐 ครูการเงิน/ผู้บริหาร เข้าสู่ระบบ</button>';
     return h + '</div>';
   }
 
@@ -404,14 +407,15 @@
       h += '<label for="bdFn" style="margin-top:18px">ชื่อครูการเงิน (ผู้บันทึก)</label><input id="bdFn" value="' + esc(S.fn) + '" placeholder="เช่น ครูอรณิชา อินต๊ะสอน">';
       h += '<label for="bdPin">รหัสครูการเงิน (ตัวเลข 4–8 หลัก)</label><input id="bdPin" inputmode="numeric" value="' + esc(S.pin) + '"><div class="hint">ส่งรหัสนี้ให้ครูการเงินทางแชทส่วนตัว ครูใส่ครั้งเดียว มือถือจะจำไว้ · ถ้าเปลี่ยนรหัส มือถือเดิมจะต้องใส่ใหม่</div>';
     }
+    if (S.role === 'fin') h += '<label for="bdMyPin" style="margin-top:18px">เปลี่ยนรหัสของฉัน (ไม่เปลี่ยนให้เว้นว่าง)</label><input id="bdMyPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="รหัสใหม่ ตัวเลข 4–8 หลัก"><input id="bdMyPin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="พิมพ์รหัสใหม่อีกครั้ง" style="margin-top:6px">';
     if (err) h += '<div class="er">' + esc(err) + '</div>';
     h += '<button class="sv" data-k="saveset"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'กำลังบันทึก…' : '💾 บันทึกการตั้งค่า') + '</button>';
     return h;
   }
   function loginHtml(err) {
-    return head('🔒', 'ครูการเงิน เข้าสู่ระบบ') +
-      '<label for="bdLp">รหัสครูการเงิน</label><input id="bdLp" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัสจากรองฯ">' +
-      '<div class="hint">ใส่ครั้งเดียว มือถือเครื่องนี้จะจำไว้ · รองฯ เข้าหน้าแอดมินของแอปแล้วจะแก้ได้เลยไม่ต้องใส่รหัสนี้</div>' +
+    return head('🔒', 'เข้าสู่ระบบ') +
+      '<label for="bdLp">รหัสครูการเงิน หรือรหัสผู้บริหาร</label><input id="bdLp" type="password" autocomplete="off" placeholder="ใส่รหัส">' +
+      '<div class="hint">ครูการเงิน: ใส่ครั้งเดียว มือถือจะจำไว้ · ผู้บริหาร: ใส่รหัสผู้บริหารของแอป ใช้ได้จนกว่าจะปิดแอป</div>' +
       (err ? '<div class="er">' + esc(err) + '</div>' : '') + '<button class="sv" data-k="dologin"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'กำลังตรวจ…' : 'เข้าสู่ระบบ') + '</button>';
   }
 
@@ -454,7 +458,7 @@
     if (k === 'del') return del();
     if (k === 'login') return sheet(loginHtml(''));
     if (k === 'dologin') return doLogin();
-    if (k === 'logout') { lset('bud_pin', ''); S.role = ''; S.sig = null; toast('ออกจากระบบแล้ว'); return load(); }
+    if (k === 'logout') { lset('bud_pin', ''); sset('bud_pw', ''); S.role = ''; S.sig = null; toast('ออกจากระบบแล้ว'); return load(); }
     if (k === 'set') return sheet(setHtml(''));
     if (k === 'saveset') return saveSet();
   }
@@ -515,12 +519,17 @@
   }
   function doLogin() {
     var p = val('bdLp'); if (!p) return sheet(loginHtml('กรุณาใส่รหัส'));
-    lset('bud_pin', p); S.busy = true; sheet(loginHtml(''));
+    var oldPin = lget('bud_pin'), ok = function (j) { S.busy = false; take(j); sheet(''); toast(ico('🎉') + 'สวัสดีค่ะ ' + esc(j.me)); };
+    S.busy = true; sheet(loginHtml(''));
+    lset('bud_pin', p); // 1) ลองเป็นรหัสครูการเงิน
     post({ a: 'get' }).then(function (j) {
-      S.busy = false;
-      if (j && j.ok && j.role) { take(j); sheet(''); toast(ico('🎉') + 'สวัสดีค่ะ ' + esc(j.me)); }
-      else { lset('bud_pin', ''); sheet(loginHtml('รหัสไม่ถูกต้อง')); }
-    }).catch(function () { S.busy = false; lset('bud_pin', ''); sheet(loginHtml('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง')); });
+      if (j && j.ok && j.role) return ok(j);
+      lset('bud_pin', oldPin); sset('bud_pw', p); // 2) ลองเป็นรหัสผู้บริหาร (จำไว้จนปิดแอป)
+      return post({ a: 'get' }).then(function (k) {
+        if (k && k.ok && k.role === 'adm') return ok(k);
+        sset('bud_pw', ''); S.busy = false; sheet(loginHtml('รหัสไม่ถูกต้อง'));
+      });
+    }).catch(function () { S.busy = false; lset('bud_pin', oldPin); sset('bud_pw', ''); sheet(loginHtml('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง')); });
   }
   function saveSet() {
     var od = val('bdOd'), list = [], bad1 = '';
@@ -528,9 +537,13 @@
     if (bad1) return sheet(setHtml(bad1));
     var fn = val('bdFn'), pin = val('bdPin'), adm = S.role === 'adm';
     if (adm && pin && !/^\d{4,8}$/.test(pin)) return sheet(setHtml('รหัสครูการเงินต้องเป็นตัวเลข 4–8 หลัก'));
+    var my = val('bdMyPin'), my2 = val('bdMyPin2');
+    if (my && !/^\d{4,8}$/.test(my)) return sheet(setHtml('รหัสใหม่ต้องเป็นตัวเลข 4–8 หลัก'));
+    if (my !== my2) return sheet(setHtml('รหัสใหม่ทั้งสองช่องไม่ตรงกัน'));
     S.busy = true; sheet(setHtml(''));
     var fail = function (e) { sheet(setHtml(e)); };
     send({ a: 'open', list: list }, function () {
+      if (my) return send({ a: 'mypin', pin2: my }, function () { lset('bud_pin', my); sheet(''); toast(ico('🎉') + 'เปลี่ยนรหัสแล้ว ใช้รหัสใหม่ครั้งต่อไป'); }, fail);
       if (!adm || (fn === S.fn && pin === S.pin)) { sheet(''); return toast(ico('🎉') + 'บันทึกการตั้งค่าแล้ว'); }
       send({ a: 'fin', fn: fn, pin2: pin !== S.pin ? pin : '' }, function () { sheet(''); toast(ico('🎉') + 'บันทึกการตั้งค่าแล้ว'); }, fail);
     }, fail);
