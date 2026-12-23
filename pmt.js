@@ -11,7 +11,7 @@
     ['ฟ้า', '#92CCF6', '#EBF6FE', '#2577BD'], ['ชมพู', '#F7A6C7', '#FEEFF5', '#C93D7C'], ['เหลืองเลมอน', '#F3D774', '#FFF9E2', '#9C7600'],
     ['ฟ้าอมเขียว', '#82DCDB', '#E9FAFA', '#16878A'], ['ชมพูพีช', '#F5AFA8', '#FEF0EE', '#C24A3E'], ['ม่วงไลแลค', '#D9A8EE', '#FAF0FE', '#9340B5'], ['เขียวมะนาว', '#BEE38A', '#F5FCEB', '#5C8A1E']];
   var HOT = 30; // วัน: ใกล้ถึงกำหนด → วิบวับ + เปิดดูทั้ง 4 ครั้ง
-  var S = { L: [], pw: '', adm: false, names: [], open: {}, edit: null, busy: false, login: false, lerr: '', err: '', loading: false, showOut: false };
+  var S = { L: [], pw: '', adm: false, names: [], open: {}, edit: null, busy: false, login: false, lerr: '', want: '', err: '', loading: false, showOut: false };
   var box, ovf = '';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -107,6 +107,8 @@
     '#pmBox .pm-foot{font-size:12.5px;color:#6A6378;line-height:1.6;background:rgba(255,255,255,.75);border-radius:14px;padding:10px 12px;margin-top:14px}' +
     '#pmBox .pm-adm{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}#pmBox .pm-lnk{background:none;border:0;color:#6E4BC9;font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}' +
     '#pmBox .pm-login{background:#fff;border-radius:16px;padding:12px;margin-top:10px}#pmBox .pm-login input{font:inherit;font-size:16px;width:100%;border:1.5px solid #D6CFE3;border-radius:10px;padding:8px 10px;margin:6px 0}' +
+    '#pmBox .pm-ov{position:fixed;inset:0;z-index:205;background:rgba(43,36,64,.45);display:flex;justify-content:center;align-items:flex-start;padding:16vh 16px 16px}#pmBox .pm-ov .pm-login{width:100%;max-width:400px;margin:0;padding:18px 16px;box-shadow:0 12px 36px rgba(43,36,64,.35)}#pmBox .pm-ov small{display:block;font-size:13px;color:#5E566E;margin-top:3px}#pmBox .pm-ov .pm-b{width:100%;padding:11px 13px;margin-top:4px}' +
+    '#pmBox .pm-qe{padding:0 12px 12px}#pmBox .pm-qe .pm-b{width:100%;padding:10px 13px}' +
     '#pmBox .pm-err{color:#B3245A;font-size:13px;margin-top:4px}#pmBox .pm-empty{text-align:center;padding:30px 10px;color:#6A6378}' +
     '#pmToast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:210;background:#3A2350;color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;max-width:90vw;display:none;font-family:Sarabun,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}' +
     '@keyframes pmSweep{0%,35%{transform:translateX(-120%) skewX(-18deg)}75%,100%{transform:translateX(260%) skewX(-18deg)}}' +
@@ -118,7 +120,7 @@
     if (!document.getElementById('pmCss')) { var st = document.createElement('style'); st.id = 'pmCss'; st.textContent = CSS; document.head.appendChild(st); }
     if (!document.getElementById('pmToast')) { var t = document.createElement('div'); t.id = 'pmToast'; document.body.appendChild(t); }
     box = document.getElementById('pmBox');
-    if (!box) { box = document.createElement('div'); box.id = 'pmBox'; document.body.appendChild(box); box.addEventListener('click', onClick); box.addEventListener('change', onChange); box.addEventListener('input', onInput); }
+    if (!box) { box = document.createElement('div'); box.id = 'pmBox'; document.body.appendChild(box); box.addEventListener('click', onClick); box.addEventListener('change', onChange); box.addEventListener('input', onInput); box.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'pmPw') { ev.preventDefault(); login(); } }); }
   }
   function open() {
     ensure(); box.style.display = '';
@@ -127,13 +129,13 @@
     render(); load();
     try { post({ a: 'log', n: lget('asg_me') || '', m: 'ประเมินครูผู้ช่วย', dv: /iPad|Tablet/i.test(navigator.userAgent) ? 'แท็บเล็ต' : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'มือถือ' : 'คอมพิวเตอร์' }); } catch (e) {}
   }
-  function close() { if (box) { box.style.display = 'none'; box.innerHTML = ''; } document.body.style.overflow = ovf; S.edit = null; }
+  function close() { if (box) { box.style.display = 'none'; box.innerHTML = ''; } document.body.style.overflow = ovf; S.edit = null; S.login = false; S.want = ''; S.lerr = ''; }
   function load() {
     S.loading = true;
     return post(S.pw ? { a: 'pmt', pw: S.pw } : { a: 'pmt' }).then(function (j) {
       S.loading = false;
       if (!j || !j.ok) { S.err = 'โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง'; return render(); }
-      take(j); render();
+      take(j); if (S.adm && S.login) return entered(); render();
     }, function () { S.loading = false; S.err = 'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'; render(); });
   }
   function take(j) {
@@ -177,14 +179,15 @@
       h += '<div class="pm-bd">';
       if (S.edit === x.id) h += form(x);
       else {
-        if (I.pend) h += '<div class="pm-note">⏳ ยังไม่ได้ระบุวันบรรจุ — เมื่อผู้บริหารใส่วันบรรจุ ระบบจะคำนวณวันประเมิน 4 ครั้งให้อัตโนมัติ</div>';
+        if (I.pend) h += '<div class="pm-note">⏳ ยังไม่ได้ระบุวันบรรจุ — กดปุ่ม 📅 ระบุวันบรรจุ ด้านล่าง ระบบจะคำนวณวันประเมิน 4 ครั้งให้อัตโนมัติ</div>';
         else h += [0, 1, 2, 3].map(function (k) { return roundRow(x, k, I); }).join('');
         if (x.nt && x.nt !== 'รอระบุวันบรรจุ') h += '<div class="pm-note">📝 ' + esc(x.nt) + '</div>';
-        if (S.adm) h += '<div class="pm-btns">' + (out ? '<button class="pm-b pri" data-pm="back:' + esc(x.id) + '"' + (S.busy ? ' disabled' : '') + '>↩️ คืนสถานะ</button>' :
-          '<button class="pm-b pri" data-pm="ed:' + esc(x.id) + '">' + (I.pend ? '📅 ระบุวันบรรจุ' : '✏️ แก้ไข') + '</button>') + '</div>';
+        if (S.adm && out) h += '<div class="pm-btns"><button class="pm-b pri" data-pm="back:' + esc(x.id) + '"' + (S.busy ? ' disabled' : '') + '>↩️ คืนสถานะ</button></div>';
       }
       h += '</div>';
     }
+    // ปุ่มแก้ไขเห็นตลอด ไม่ต้องกางการ์ด (ยังไม่เข้าสู่ระบบ → ถามรหัสผู้บริหารก่อน)
+    if (!out && !(isOpen && S.edit === x.id)) h += '<div class="pm-qe"><button class="pm-b' + (I.pend ? ' pri" style="--d:#6E4BC9' : '') + '" data-pm="ed:' + esc(x.id) + '">' + (I.pend ? '📅 ระบุวันบรรจุ' : '✏️ แก้ไขวันบรรจุ / ข้อมูล') + '</button></div>';
     return h + '</div>';
   }
   function form(x) {
@@ -215,15 +218,17 @@
       var outs = S.L.filter(function (x) { return x.st === 'ย้ายออก'; });
       var nHot = act.filter(function (x) { return info(x).hot; }).length, nPend = act.filter(function (x) { return info(x).pend; }).length;
       h += '<div class="pm-sum"><span>👥 ครูผู้ช่วย ' + act.length + ' คน</span>' + (nHot ? '<span>✨ ใกล้/ถึงกำหนด ' + nHot + ' คน</span>' : '') + (nPend ? '<span>⏳ รอวันบรรจุ ' + nPend + ' คน</span>' : '') + '</div>';
-      if (S.adm) h += S.edit === 'new' ? '<div class="pm-card" style="' + vars({ c: S.fc != null ? S.fc : nextColor() }) + ';padding:0 12px 12px">' + form(null) + '</div>' : '<button class="pm-add" data-pm="new">➕ เพิ่มครูผู้ช่วย</button>';
+      h += S.adm && S.edit === 'new' ? '<div class="pm-card" style="' + vars({ c: S.fc != null ? S.fc : nextColor() }) + ';padding:0 12px 12px">' + form(null) + '</div>' : '<button class="pm-add" data-pm="new">➕ เพิ่มครูผู้ช่วย</button>';
       h += act.length ? act.map(card).join('') : '<div class="pm-empty">ยังไม่มีรายชื่อครูผู้ช่วย</div>';
       if (S.adm && outs.length) h += '<button class="pm-sec" data-pm="outs">🚪 ย้ายออกแล้ว ' + outs.length + ' คน ' + (S.showOut ? '▲' : '▼') + '</button>' + (S.showOut ? outs.map(card).join('') : '');
       h += '<div class="pm-foot">📅 วันประเมิน = วันบรรจุ + 6 เดือน − 1 วัน (ครั้งละ 6 เดือน รวม 2 ปี) · วันประเมินขึ้นในปฏิทินงานโรงเรียนอัตโนมัติ · ครูผู้ช่วยได้รับแจ้งเตือนล่วงหน้า 30 วันและ 7 วัน<br>หมายเหตุ: การประเมินแต่ละครั้งให้ดำเนินการตามหลักเกณฑ์และวิธีการที่สำนักงาน ก.ก. กรุงเทพมหานครกำหนด ระยะเวลาอาจเปลี่ยนแปลงได้ตามความเหมาะสม</div>';
-      h += '<div class="pm-adm">' + (S.adm ? '<span style="font-size:13px;color:#17794A;font-weight:700">🔓 โหมดผู้บริหาร</span><button class="pm-lnk" data-pm="logout">ออก</button>' : '<button class="pm-lnk" data-pm="adm">🔐 ผู้บริหาร (เพิ่ม/แก้ไข)</button>') + '</div>';
-      if (S.login && !S.adm) h += '<div class="pm-login"><b style="font-size:14px">🔐 เข้าสู่ระบบผู้บริหาร</b><input id="pmPw" type="password" autocomplete="off" placeholder="รหัสผู้บริหาร (รหัสเดียวกับระบบติดตาม)"><button class="pm-b pri" style="--d:#6E4BC9;width:100%" data-pm="login"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'กำลังตรวจรหัส…' : 'เข้าสู่ระบบ') + '</button>' + (S.lerr ? '<div class="pm-err">' + esc(S.lerr) + '</div>' : '') + '</div>';
+      h += '<div class="pm-adm">' + (S.adm ? '<span style="font-size:13px;color:#17794A;font-weight:700">🔓 โหมดผู้บริหาร</span><button class="pm-lnk" data-pm="logout">ออก</button>' : '<button class="pm-lnk" data-pm="adm">🔐 ผู้บริหาร (บันทึกผลประเมิน)</button>') + '</div>';
+      if (S.login && !S.adm) h += '<div class="pm-ov"><div class="pm-login" role="dialog" aria-modal="true"><b style="font-size:16px">🔐 ใส่รหัสผู้บริหาร</b><small>รหัสเดียวกับระบบติดตาม · ใส่ครั้งเดียว แล้วเพิ่ม/แก้ไขได้เลย</small><input id="pmPw" type="password" autocomplete="off" placeholder="รหัสผู้บริหาร" aria-label="รหัสผู้บริหาร">' + (S.lerr ? '<div class="pm-err" style="margin-bottom:6px">' + esc(S.lerr) + '</div>' : '') + '<button class="pm-b pri" style="--d:#6E4BC9" data-pm="login"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'กำลังตรวจรหัส…' : 'เข้าสู่ระบบ') + '</button><button class="pm-b" data-pm="nologin">ยกเลิก</button></div></div>';
     }
+    var pwv = val('pmPw'), pwf = document.activeElement && document.activeElement.id === 'pmPw';
     box.innerHTML = h + '</div></div>';
     box.scrollTop = y;
+    var pe = document.getElementById('pmPw'); if (pe) { pe.value = pwv; if (pwf) pe.focus(); }
   }
 
   // ---------- การกด ----------
@@ -252,6 +257,22 @@
       take(j); render(); toast(on ? '✅ บันทึกว่าประเมินครั้งที่ ' + p[1] + ' แล้ว' : 'ยกเลิกเครื่องหมายครั้งที่ ' + p[1] + ' แล้ว');
     }, function () { S.busy = false; render(); toast('เชื่อมต่อไม่ได้ ลองใหม่'); });
   }
+  function ask(want) { S.want = want; S.login = true; S.lerr = ''; render(); var i = document.getElementById('pmPw'); if (i) i.focus(); }
+  function startEdit(id) { // id = 'new' หรือรหัสครู
+    S.edit = id; S.fc = id === 'new' ? nextColor() : null; if (id !== 'new') S.open[id] = true;
+    render(); var f = box.querySelector('.pm-f'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start' });
+  }
+  function entered() { var w = S.want; S.login = false; S.want = ''; S.lerr = ''; if (w) startEdit(w); else render(); }
+  function login() {
+    if (S.busy) return;
+    var pw = val('pmPw'); if (!pw) { S.lerr = 'กรุณาพิมพ์รหัส'; return render(); }
+    S.busy = true; S.lerr = ''; render();
+    return post({ a: 'pmt', pw: pw }).then(function (j) {
+      S.busy = false;
+      if (j && j.ok && j.adm) { S.pw = pw; take(j); if (S.login) entered(); else { S.want = ''; render(); } return toast('เข้าสู่ระบบผู้บริหารแล้ว'); }
+      S.lerr = 'รหัสไม่ถูกต้อง'; render();
+    }, function () { S.busy = false; S.lerr = 'เชื่อมต่อไม่ได้ ลองใหม่'; render(); });
+  }
   function onClick(ev) {
     var el = ev.target.closest && ev.target.closest('[data-pm]'); if (!el) return;
     ev.preventDefault();
@@ -259,20 +280,13 @@
     if (k === 'close') return close();
     if (k === 'reload') { S.err = ''; render(); return load(); }
     if (p[0] === 'tg') { if (S.edit === id) return; var x0 = S.L.filter(function (y) { return y.id === id; })[0]; var cur = S.open[id] != null ? S.open[id] : (x0 && info(x0).hot && x0.st !== 'ย้ายออก'); S.open[id] = !cur; return render(); }
-    if (k === 'adm') { S.login = !S.login; S.lerr = ''; render(); var i = document.getElementById('pmPw'); if (i) i.focus(); return; }
+    if (k === 'adm') return ask('');
+    if (k === 'nologin') { S.login = false; S.want = ''; S.lerr = ''; return render(); }
     if (k === 'logout') { S.adm = false; S.pw = ''; S.edit = null; S.login = false; return render(); }
     if (k === 'outs') { S.showOut = !S.showOut; return render(); }
-    if (k === 'login') {
-      var pw = val('pmPw'); if (!pw) { S.lerr = 'กรุณาพิมพ์รหัส'; return render(); }
-      S.busy = true; S.lerr = ''; render();
-      return post({ a: 'pmt', pw: pw }).then(function (j) {
-        S.busy = false;
-        if (j && j.ok && j.adm) { S.pw = pw; S.login = false; take(j); toast('เข้าสู่ระบบผู้บริหารแล้ว'); } else S.lerr = 'รหัสไม่ถูกต้อง';
-        render();
-      }, function () { S.busy = false; S.lerr = 'เชื่อมต่อไม่ได้ ลองใหม่'; render(); });
-    }
-    if (k === 'new') { S.edit = 'new'; S.fc = nextColor(); return render(); }
-    if (p[0] === 'ed') { S.edit = id; S.open[id] = true; S.fc = null; return render(); }
+    if (k === 'login') return login();
+    if (k === 'new') return S.adm ? startEdit('new') : ask('new');
+    if (p[0] === 'ed') return S.adm ? startEdit(id) : ask(id);
     if (k === 'cancel') { S.edit = null; S.fc = null; return render(); }
     if (p[0] === 'col') { var c = Number(p[1]); return keepForm(function () { S.fc = c; render(); }); }
     if (p[0] === 'save') {
