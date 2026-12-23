@@ -1081,7 +1081,7 @@
   function pmOpen() {
     if (window.SKPmt) return window.SKPmt.open();
     toast('กำลังเปิดประเมินครูผู้ช่วย…');
-    var s = document.createElement('script'); s.src = 'pmt.js?v=1'; s.onload = function () { window.SKPmt.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'pmt.js?v=2'; s.onload = function () { window.SKPmt.open(); }; s.onerror = function () { toast('เปิดไม่สำเร็จ ลองกด 🔄 รีเฟรช'); }; document.head.appendChild(s);
   }
   document.addEventListener('click', function (ev) { var el = ev.target.closest && ev.target.closest('[data-pmt-open]'); if (el) { ev.preventDefault(); pmOpen(); } });
   // 🔎 นิเทศการสอน (โหลดไฟล์ nites.js เมื่อกดเท่านั้น)
