@@ -164,6 +164,7 @@
     '#bdBox .doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px;text-align:center;font-size:13px;line-height:1.9}' +
     '#bdBox .doc .sig{margin-top:58px!important}#bdBox .doc .sig .dt{position:relative;display:inline-block}#bdBox .doc .sig .sg{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);object-fit:contain;object-position:center bottom;pointer-events:none}' +
     '#bdBox .doc .sig .sf{width:112px;height:62px}#bdBox .doc .sig .sd{width:124px;height:42px}' +
+    '#bdBox .qrc{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 10px rgba(80,60,120,.08)}#bdBox .qrc img{width:132px;height:132px;flex:none;image-rendering:pixelated;border-radius:8px}#bdBox .qrc div{display:flex;flex-direction:column;gap:3px;min-width:0}#bdBox .qrc b{font-size:15px;color:#2E3A8C}#bdBox .qrc span{font-size:13px;color:#5A4E6A}#bdBox .qrc small{font-size:12px;color:#9A8FA8}' +
     '#bdBox .rtop{display:flex;gap:8px;align-items:center;margin-top:8px}#bdBox .rtop select{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid #E2D8EE;border-radius:12px;padding:9px 10px;background:#fff;color:#2B2440}' +
     '#bdBox .pdf{flex:none;border:0;background:linear-gradient(135deg,#E8578A,#C93D7C);color:#fff;border-radius:14px;padding:10px 14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}#bdBox .pdf img{width:24px;height:24px}' +
     '#bdSheet .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bdSheet textarea{font:inherit;font-size:16px;width:100%;border:1.5px solid #E2D8EE;border-radius:12px;padding:10px 12px;background:#fff;color:#2B2440;resize:vertical}' +
@@ -280,6 +281,8 @@
     var h = chips('fmon', fmlist());
     h += '<div class="hd" style="--c:#E8578A">' + ico('🍱', 'ic') + '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;color:#7A6A88">ค่าอาหาร' + mTh(mo, 1) + '</div><div class="b">' + money(f.tot) + ' ฿</div><div style="font-size:12.5px;color:#7A6A88">จ่ายแล้ว ' + f.paid + ' จาก ' + f.n + ' คน' + (f.skip ? ' (ไม่เก็บ ' + f.skip + ')' : '') + ' · ควรได้ ' + money(f.due) + ' ฿</div><div class="bar"><i style="width:' + pc + '%"></i></div></div></div>';
     h += '<div class="fs"><div>เงินสด<b class="in">' + money(f.cash) + '</b></div><div>โอน<b style="color:#2E5BCC">' + money(f.tr) + '</b></div><div>ยังไม่จ่าย<b class="out">' + (f.n - f.paid) + ' คน</b></div></div>';
+    if (!S.qr) qrLoad();
+    if (S.qr && S.qr.img) h += '<div class="qrc"><img src="' + S.qr.img + '" alt="QR พร้อมเพย์ค่าอาหาร"><div><b>📲 สแกนจ่ายค่าอาหาร</b><span>พร้อมเพย์ · กรุงไทย</span><span>' + esc(S.qr.nm || '') + '</span><small>โอนแล้วแจ้งครูการเงิน</small></div></div>';
     h += '<div class="li">' + f.rows.map(function (r, i) {
       var p = r.pay, z = p && !(p.m > 0), pill = z ? '<span class="pill z">ไม่เก็บ</span>' : p ? '<span class="pill ' + (p.h === 'โอน' ? 'tr' : 'c') + '">' + esc(p.h) + '</span>' : '<span class="pill n">ยังไม่จ่าย</span>';
       var inner = '<span class="no">' + (i + 1) + '</span><div class="t"><b>' + esc(r.p.nk || r.p.n) + '</b><span>' + (z ? '0 ฿ · ไม่เก็บเดือนนี้' : p ? 'จ่าย ' + money(p.m) + ' ฿ · ' + dTh(p.d) : esc(r.p.nk ? r.p.n : '') + ' · ' + money(r.p.r) + ' ฿') + '</span></div>' + pill;
@@ -469,6 +472,10 @@
     if (k === 'saveset') return saveSet();
   }
   // ลายเซ็น: ขอจากสคริปต์เฉพาะตอนเข้าสู่ระบบแล้ว (รูปไม่อยู่ในไฟล์สาธารณะ)
+  function qrLoad() {
+    S.qr = { busy: 1 };
+    post({ a: 'qr' }).then(function (j) { S.qr = j && j.ok ? { img: j.img || '', nm: j.nm || '' } : {}; if (S.view === 'food') render(); }).catch(function () { S.qr = {}; });
+  }
   function sigLoad() {
     S.sig = { busy: 1 };
     post({ a: 'sig' }).then(function (j) { S.sig = j && j.ok ? { fin: j.fin || '', dir: j.dir || '' } : {}; if (S.view === 'rep') render(); }).catch(function () { S.sig = {}; });
