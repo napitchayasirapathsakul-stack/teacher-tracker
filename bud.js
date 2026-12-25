@@ -73,6 +73,12 @@
     return L;
   }
   function months() { return mlist().slice(-6); }
+  function fmlist() { // ค่าอาหาร: ถึงเดือนหน้า เพื่อบันทึกจ่ายล่วงหน้า
+    var L = mlist(), nx = addM(today().slice(0, 7), 1);
+    S.fp.forEach(function (x) { if (/^\d{4}-\d{2}$/.test(x.mo || '') && x.mo > nx) nx = x.mo; });
+    while (L[L.length - 1] < nx) L.push(addM(L[L.length - 1], 1));
+    return L.slice(-6);
+  }
   function foodOf(mo) { // {rows:[{p, pay}], paid, cash, tr, tot, due}
     var o = { rows: [], paid: 0, cash: 0, tr: 0, tot: 0, due: 0, skip: 0, n: 0 };
     S.fm.forEach(function (p) {
@@ -271,7 +277,7 @@
   }
   function foodView() {
     var mo = S.fmon, f = foodOf(mo), pc = f.n ? Math.round(f.paid * 100 / f.n) : 0;
-    var h = chips('fmon', mlist().slice(-6));
+    var h = chips('fmon', fmlist());
     h += '<div class="hd" style="--c:#E8578A">' + ico('🍱', 'ic') + '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;color:#7A6A88">ค่าอาหาร' + mTh(mo, 1) + '</div><div class="b">' + money(f.tot) + ' ฿</div><div style="font-size:12.5px;color:#7A6A88">จ่ายแล้ว ' + f.paid + ' จาก ' + f.n + ' คน' + (f.skip ? ' (ไม่เก็บ ' + f.skip + ')' : '') + ' · ควรได้ ' + money(f.due) + ' ฿</div><div class="bar"><i style="width:' + pc + '%"></i></div></div></div>';
     h += '<div class="fs"><div>เงินสด<b class="in">' + money(f.cash) + '</b></div><div>โอน<b style="color:#2E5BCC">' + money(f.tr) + '</b></div><div>ยังไม่จ่าย<b class="out">' + (f.n - f.paid) + ' คน</b></div></div>';
     h += '<div class="li">' + f.rows.map(function (r, i) {
