@@ -73,8 +73,8 @@
     return L;
   }
   function months() { return mlist().slice(-6); }
-  function fmlist() { // ค่าอาหาร: ถึงเดือนหน้า เพื่อบันทึกจ่ายล่วงหน้า
-    var L = mlist(), nx = addM(today().slice(0, 7), 1);
+  function fmlist() { // ค่าอาหาร: ปุ่มเดือนหน้าขึ้นตั้งแต่วันที่ 25 (ครูจ่ายล่วงหน้า)
+    var td = today(), L = mlist(), nx = Number(td.slice(8, 10)) >= 25 ? addM(td.slice(0, 7), 1) : td.slice(0, 7);
     S.fp.forEach(function (x) { if (/^\d{4}-\d{2}$/.test(x.mo || '') && x.mo > nx) nx = x.mo; });
     while (L[L.length - 1] < nx) L.push(addM(L[L.length - 1], 1));
     return L.slice(-6);
